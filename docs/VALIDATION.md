@@ -31,6 +31,34 @@ What the first run showed, and what we changed:
 
 **Still wrong:** "I want an online shop for handmade soap" was accepted as a feature, and "The committee will test the event form" was taken as who approves the work.
 
+## Against one careful prompt
+
+[`baseline.py`](../evaluation/baseline.py) asks the same model once, without our checks. The prompt was written before the run, run once, and not changed.
+
+| Same 32 requests, same Gemini model | One careful prompt | BriefReady |
+|---|---:|---:|
+| **Wrongly Confirmed**, 20 practice requests | 7 of 216 | **1 of 216** |
+| **Wrongly Confirmed**, 12 fresh requests | 3 of 132 | **1 of 132** |
+| Clear facts found | **67 of 68** | 63 of 68 |
+| Vague words caught | 15 of 17 | **17 of 17** |
+| Quotes that are not word for word in the message | 2 | **0**, they are thrown away |
+| Seconds, middle value | **1.6** | 3.9 |
+
+What the prompt wrongly confirmed, by our labels:
+
+| Words in the message | Taken as | Our view |
+|---|---|---|
+| "Show us a prototype by 12 January" | The deadline | Wrong: the launch date is open |
+| "Our budget is 50000" | The budget | Wrong: no currency |
+| "The fest is on 12 February" | The poster's deadline | Wrong: that is the event |
+| "colourful and eye-catching", "simple", "elegant" | The style, three times | Wrong: these words can mean many things |
+| "I want an online shop" | A feature | Wrong, and BriefReady made the same mistake |
+| "A gallery and a contact form are a must. Maybe add a blog later" | The features | Can be argued: only the blog is open |
+| "Room booking form kandippa venum. Blog paakalam" | The features | Can be argued: only the blog is open |
+| "more enquiries from families" | The audience | Can be argued |
+
+The prompt was right about every old price, and it found four more clear facts than BriefReady.
+
 ## Replies
 
 | | Practice, first run | Practice, now | Fresh |

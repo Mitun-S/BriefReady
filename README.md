@@ -1,37 +1,77 @@
 <h1 align="center">BriefReady</h1>
-<p align="center"><b>Which parts of a client request are safe to put in a quote?</b><br>
-Paste the message. See what is confirmed, unclear and missing, with the client's own words as proof. Copy five questions to send back.</p>
-<p align="center"><a href="https://briefready-nine-pearl.vercel.app">Open the live app</a> · <a href="BriefReady_Slides.pdf">Slides (PDF)</a> · <a href="#what-the-tests-show">Tests</a> · <a href="#what-we-promised-and-where-it-stands">Promises</a> · <a href="#run-it-yourself">Run it yourself</a></p>
 
-![The review page: the bakery's message on the left, twelve decisions on the right, and the old price marked as Unclear](docs/img/review.png)
+<p align="center"><b>Can I name a price yet?</b><br>
+Paste a client's message. BriefReady says what the client really agreed to, what only looks agreed, and which five questions to ask first. For websites, logos and posters. In English, or Tamil and English mixed. No login.</p>
+
+<p align="center"><a href="https://briefready-nine-pearl.vercel.app"><b>Open BriefReady</b></a> · <a href="docs/VALIDATION.md">How it was tested</a> · <a href="docs/ARCHITECTURE.md">How it is built</a> · <a href="BriefReady_Slides.pdf">Slides</a> · <a href="docs/DEMO.md">Two-minute demo</a></p>
+
+![Not ready to quote yet: three answers still block the start. Three points look like facts but are not: modern, before the Pongal sale, and 20,000, which was the price of the last site](docs/img/verdict.png)
 
 ## The problem, in four lines
 
 - A client writes "Build a modern website quickly". The freelancer prices five pages. The client expected an online shop by Friday.
 - We read [20 public website requests](https://www.freelancer.com/jobs/website-design). **18** gave no date, **16** did not say how the work will be checked, and **none** had all five basic details.
-- Tools that show a quote can still be wrong. "Our last site cost 20,000" is really in the message, but it is **not** this project's budget.
-- BriefReady checks whether the client's words **settle** the point. If not, the brief says "To be confirmed" and you get a question to ask.
+- An AI can write a neat brief from such a message. The danger is the part that **sounds** agreed.
+- "Our last site cost 20,000" is really in the message. It is still **not** this project's budget.
+
+Many tools can show a quote. BriefReady asks if the quote **settles the point, for this project**. If not, the brief says "To be confirmed".
+
+It is for freelancers and student teams before they name a price, and for the client, who gets five short questions instead of a surprise.
+
+## Open BriefReady
+
+| How | What to do |
+|---|---|
+| **Look first** | Open https://briefready-nine-pearl.vercel.app and press **See a finished example**. No AI runs, and nothing is sent |
+| **Try your own text** | Paste a made-up request on the same page. A check usually takes under 10 seconds |
+| **On your own computer** | [Run it yourself](#run-it-yourself). Without a key, the basic check still works |
 
 ## Use it, step by step
 
-1. **Paste** the client's message, or press **See a finished example**.
-2. **Look at the preview.** Phone numbers and emails are hidden in your browser first. Nothing is sent before you agree.
-3. **Review** the 12 decisions. Pick one, and its words light up in the message.
-4. **Correct it.** You can lower a label. If you know an answer, type it. It will always show "added by you".
-5. **Copy** the brief, the checklist or the questions. You send them yourself.
-6. **Copy the answer link** and send it. Your client types short answers on a simple page and sends you one reply. No login, and that page sends us nothing.
-7. **Paste the client's reply.** Each new answer closes only its own decision, and the page lists what changed.
+All pictures show made-up requests. In the saved examples, we wrote the AI's answers by hand, so that they open without Google. The checks are the real ones.
+
+### 1. Paste the message and see what will be sent
+
+Phone numbers and emails are hidden in your browser first. Names are not, so please remove them. Nothing leaves the page before you agree.
+
+![The preview: the phone number and the email address are hidden, and a box asks for consent to send the text to Google Gemini](docs/img/preview.png)
+
+### 2. Read the verdict
+
+**Ready to quote** or **Not ready to quote yet**, and which answers block the start. Below it stands every point that looks like a fact but is not, beside what BriefReady writes instead, and why. That is the picture at the top of this page.
+
+### 3. Check the 12 decisions
+
+Pick a decision, and the client's words light up in the message. You can lower a label. If you know an answer, type it. It will always show "added by you", and never "Confirmed".
+
+![The bakery's message on the left, twelve decisions on the right, and the old price marked as Unclear](docs/img/review.png)
+
+### 4. Copy the brief, the checklist and the questions
+
+Open points stay "To be confirmed". The questions are ranked: first what blocks the start, then what changes the price or the date.
 
 ![The brief with open points marked To be confirmed, and five questions for the client](docs/img/copy.png)
 
-<p align="center"><img src="docs/img/client.png" width="270" alt="The client's page on a phone: five questions, each with a box and Not decided yet"> &nbsp; <img src="docs/img/changes.png" width="480" alt="What the replies changed: the budget went from Unclear to 25,000 rupees, with the client's words"></p>
+### 5. Send one link, and get one reply
 
-It reads requests for **websites, logos and posters**, in **English, or Tamil and English mixed** ("website venum, seekiram").
+Press **Copy answer link**. The client types short answers on a simple page, or ticks "Not decided yet", and sends you one finished reply. No account is needed, and that page sends us nothing. Paste the reply: each answer closes only its own decision, and the page keeps the old and the new answer.
+
+| The client's page | What the reply changed |
+|---|---|
+| <img src="docs/img/client.png" width="260" alt="Five questions on a phone, each with a box and Not decided yet"> | <img src="docs/img/changes.png" width="460" alt="The budget went from Unclear to 25,000 rupees, with the client's words"> |
+
+### 6. Use it for posters, and in Tamil and English
+
+Posters and logos have their own 12 decisions, such as size, print or screen, and file types.
+
+| Tamil and English: "Pona site 15,000 aachu" is an old price | A poster: the date of the fest is not the date the poster must be ready |
+|---|---|
+| ![Verdict for a message in Tamil and English](docs/img/tamil.png) | ![Verdict for a poster request](docs/img/poster.png) |
 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   A[Message<br>contact details hidden] --> B[AI call 1<br>suggests claims with quotes]
   B --> C{Quote really<br>in the message?}
   C -->|no| X[Thrown away]
@@ -44,61 +84,56 @@ flowchart LR
   U --> H[Questions, ranked]
 ```
 
-| The client writes | Label | Why |
-|---|---|---|
-| "Our last site cost 20,000." | Unclear | Past spend cannot set today's budget |
-| "We can spend up to ₹20,000." | Confirmed | "Up to" stays in the brief |
-| "Maybe add a blog later." | Unclear | It stays out of the checklist |
-| "Do not include online payments." | Confirmed | An exclusion is written down |
-| "Live by 10 January." and "by 15 January" | Unclear | Both quotes are shown, and we ask which is right |
+| Step | What happens | Why | Files |
+|---|---|---|---|
+| Hide | Phone numbers and emails are replaced, in the browser and again on the server | The AI does not need them | [`mask.ts`](src/lib/mask.ts) [`text.py`](briefready/text.py) |
+| Suggest | The AI lists claims, each with an exact quote | Reading messy text is what an AI is good at | [`gemini.py`](briefready/gemini.py) |
+| Find the quote | Whole words and whole numbers must match. "20,000" does not match "120,000" | An AI can invent a quote | [`pipeline.py`](briefready/pipeline.py) |
+| Doubt it | Rules look for old work, other people's projects, maybe, if, vague words, unclear dates | A real quote can still prove nothing | [`rules.py`](briefready/rules.py) |
+| Ask again | A second AI call gets the claim and the words, but not the first answer. Only a clear yes counts | Some traps need meaning, not words | [`gemini.py`](briefready/gemini.py) |
+| Write | Code builds the brief, the checklist and the questions | The AI cannot add a line to them | [`brief.ts`](src/lib/brief.ts) |
 
-**The AI suggests, code decides.** The AI never writes the brief. If it uses a word or number the client did not write, the client's own words are shown instead.
+**The AI suggests, code decides.** If the AI uses a word or number the client did not write, the client's own words are shown instead.
 
-**Question order:** 3 points if work cannot start without the answer, 2 if it changes the price or the date, 1 if other decisions depend on it. If part of a decision is settled, it loses the 3 points. These points are our own guess.
+**Question order:** 3 points if work cannot start without the answer, 2 if it changes the price or the date, 1 if other decisions depend on it. These points are our own guess.
 
-**If the AI fails,** a second Gemini model is tried (3.5 Flash-Lite first, then 3.1 Flash-Lite). If that fails too, a word search takes over. It is clearly marked and confirms nothing. Your text never goes to another company.
+**If the AI fails,** a second Gemini model is asked. If that fails too, a word search takes over. It is clearly marked, confirms nothing, and never says "Ready". More in [how it is built](docs/ARCHITECTURE.md).
 
-More detail: [how it works inside](docs/ARCHITECTURE.md).
+## Does it work?
 
-| Part | Files |
-|---|---|
-| Page: React, TypeScript, Vite | [`src/`](src) |
-| One review route: FastAPI on Vercel | [`api/index.py`](api/index.py) |
-| Quote check, word rules, second check, replies | [`briefready/`](briefready) |
-| The two lists of 12 decisions | [`briefready/decisions.json`](briefready/decisions.json) |
+"Why not just ask an AI?" We tried it. The same Gemini model got [one careful prompt](evaluation/baseline.py) with the same 12 decisions and a clear warning about old prices, maybes and vague words, but none of our checks.
 
-## What the tests show
-
-**70 trap claims**, such as old prices, other people's sites, maybes and invented quotes. The same claims went through each layer:
-
-| Checks used | Wrongly Confirmed | Rightly Confirmed, of 24 |
+| Same 32 requests, same Gemini model | One careful prompt | BriefReady |
 |---|---:|---:|
-| Is the quote in the message? | 41 | 24 |
-| + our word rules, first run | 5 | 24 |
-| + our word rules, now | 3 | 24 |
-| + the second AI check | **0** | **21** |
+| **Wrongly Confirmed**, 20 practice requests | 7 of 216 | **1 of 216** |
+| **Wrongly Confirmed**, 12 fresh requests | 3 of 132 | **1 of 132** |
+| Clear facts found | **67 of 68** | 63 of 68 |
+| Vague words caught | 15 of 17 | **17 of 17** |
+| Quotes that are not word for word in the message | 2 | **0**, they are thrown away |
+| Seconds, middle value | **1.6** | 3.9 |
 
-We fixed two rules after the first run ([results then](evaluation/results-layers-first-run.json), [now](evaluation/results-layers.json)). The last three needed meaning, such as "Our turnover is ₹12 lakh a year", and the second AI check stopped them. It also held back three good claims, two of them because Google gave no answer. Those become questions, not promises.
+**What this means:** a good prompt already avoids most traps. BriefReady makes fewer false promises, and pays for it with time and a few missed facts. A missed fact becomes a question. A false promise becomes a quarrel.
 
-> An AI assistant wrote these claims and their labels together with the rules, and no second person has checked them. This shows what each layer adds. It is **not** an accuracy rate for real clients.
+**How far to trust it:** the practice requests helped us improve BriefReady, so the fresh row is the fairer one, and it is small. Three of the prompt's ten mistakes can be argued about, because part of the decision was settled. We ran the prompt once.
 
-**32 made-up requests with the real AI** (Gemini 3.5 Flash-Lite, free plan):
+**All texts are made up. An AI assistant wrote them and the right answers, and no second person has checked them. This shows that the checks do their job. It is not an accuracy rate for real clients.**
 
-| | Practice, first run | Practice, now | Fresh |
-|---|---:|---:|---:|
-| Requests | 20 | 20 | 12 |
-| **Wrongly Confirmed** (target: 2% or less) | 4 of 144 (2.8%) | 1 of 216 (0.5%) | 1 of 132 (0.8%) |
-| Facts found | 27 of 28 | 38 of 39 | 25 of 29 |
-| Vague words caught | 9 of 9 | 12 of 12 | 5 of 5 |
-| Unrelated texts stopped | 2 of 2 | 2 of 2 | 1 of 1 |
-| Seconds for 9 in 10 requests (target: under 15) | 9.1 | 7.5 | 4.0 |
-| Requests without an AI answer | 6 | 0 | 0 |
+### Why the results can be trusted
 
-We used the practice requests to improve the rules and the AI instructions. The fresh ones were never used for changes. Requests without an AI answer are left out of the other rows. On the practice requests the backup model, Gemini 3.1 Flash-Lite, wrongly confirmed 2 of 204 (1.0%). Gemini 3.8 Flash was our first backup, but on the free plan all 20 requests failed. An AI assistant wrote all [requests and labels](evaluation/cases.py).
+- **Every layer earns its place.** On 70 trap claims, checking only that the quote exists gave **41** false confirmations. With the word rules it was **3**, and with the second AI check **0**. The price: of 24 good claims, 21 were still Confirmed.
+- **Replies are tested too.** In 22 made-up client replies, nothing was wrongly settled. The app found 15 of 15 clear answers in the practice replies and 10 of 11 in the fresh ones.
+- **Fresh means fresh.** No rule or instruction was changed because of a fresh request or reply.
+- **First runs are kept.** At first, 4 of 144 decisions (2.8%) were wrongly Confirmed, over our limit of 2%, and only 9 of 13 clear answers in replies were found.
+- **Misses are printed.** [How it was tested](docs/VALIDATION.md) lists what is still wrong.
 
-**22 made-up client replies with the real AI:** none wrongly settled a decision. The app found 15 of 15 clear answers in the practice replies and 10 of 11 in the fresh ones. In the first run it was 9 of 13. [All results, and what is still wrong](docs/VALIDATION.md)
+### What it can't do
 
-**Automatic tests:** 95 for the checks and the server, 19 for the page's logic, 7 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
+- **Show that it saves time.** No freelancer has used it yet. [The session sheet](docs/USER_SESSIONS.md) is ready.
+- **Promise the same result on real messages.** We have no requests from people outside the team.
+- **Notice every trap.** In our fresh requests, "The committee will test the event form" was wrongly taken as who approves the work.
+- **Understand irony or hidden meaning.** Check before you send.
+- **Read all Tamil.** The rules know common Tamil words in Latin letters.
+- **Set a price or contact the client.** You do both.
 
 ## What we promised, and where it stands
 
@@ -123,8 +158,6 @@ From our Round 1 plan (30 December 2026).
 | Each person saves their own code under their own name | **Not met**: all commits come from one account | `git log` |
 | Groq as a second AI company | **Changed**: a second Gemini model instead, so the text never goes to another company | [`gemini.py`](briefready/gemini.py) |
 
-Irony and hidden meaning can still be read wrongly. Check before you send.
-
 ## How it was built, stage by stage
 
 | Stage | When | What came out |
@@ -136,13 +169,8 @@ Irony and hidden meaning can still be read wrongly. Check before you send.
 | 5 Live | 1 Jan | On Vercel. A slow spell at Google showed that our waits were too long, so we cut them |
 | 6 Client link and change record | 1 Jan | Two ideas from our "after the event" list |
 | 7 Replies on the real AI | 1 Jan | First run: nothing wrongly settled, but only 9 of 13 clear answers found. After fixes: 15 of 15, and 10 of 11 on 10 fresh replies |
-| 8 Real people | Open | Five user sessions |
-
-## Privacy
-
-- Phone numbers and emails are hidden in the browser and again on the server. **Names are not.** Please remove them.
-- With your consent the text goes to **Google Gemini's free plan**. Google may use it to improve its products, and people may read it ([terms](https://ai.google.dev/gemini-api/terms)). Use made-up requests only.
-- We have no database. Our logs hold the time and the kind of error, never the message. A draft is saved only in your browser, and only if you tick the box.
+| 8 Verdict and comparison | 1 Jan | "Can I quote now?" at the top, what our checks stopped, and a test against one plain AI prompt |
+| 9 Real people | Open | Five user sessions |
 
 ## Run it yourself
 
@@ -156,19 +184,60 @@ python -m uvicorn api.index:app --port 8000 --env-file .env.local   # first term
 npm run dev                                                        # second terminal
 ```
 
-Copy `.env.example` to `.env.local` and add a free key from [Google AI Studio](https://aistudio.google.com/apikey). Without a key the basic check still works.
+Copy `.env.example` to `.env.local` and add a free key from [Google AI Studio](https://aistudio.google.com/apikey). The key is never committed and never reaches the browser.
+
+**Tests**, free and without Google:
 
 ```bash
-python -m pytest                  # checks and server
+python -m pytest                  # checks, server and this page
 npm test                          # page logic
 npm run build && npm run e2e      # real browser, needs Chrome
-python evaluation/layers.py       # the 70 trap claims
-python evaluation/run_live.py practice   # the 20 requests with the real AI
-python evaluation/run_live.py fresh      # 12 more, never used for changes
-python evaluation/replies.py practice    # client replies; also: fresh
+python evaluation/layers.py       # the 70 trap claims, without the second AI check
 ```
 
-**Deploy:** import the repository in Vercel, add `GEMINI_API_KEY` as an environment variable, and add one firewall rule: 5 requests a minute per IP address on `/api/review`.
+**With the real AI** (needs the key, and spaces its calls for the free plan):
+
+```bash
+python evaluation/run_live.py practice   # 20 requests; also: fresh
+python evaluation/replies.py practice    # 12 client replies; also: fresh
+python evaluation/baseline.py            # one plain prompt on the same requests
+```
+
+**Pictures and slides:** `npm run build && node slides/build.mjs` takes the pictures again and builds the PDF.
+
+**Host it free:** import the repository in Vercel, add `GEMINI_API_KEY`, and add one firewall rule: 5 requests a minute per IP address on `/api/review`.
+
+### Where each number comes from
+
+A test ([`test_readme.py`](tests/test_readme.py)) fails when a number here differs from these files.
+
+| Number | File |
+|---|---|
+| BriefReady on practice and fresh requests | `evaluation/results-live-*.json` |
+| One plain prompt | `evaluation/results-baseline.json` |
+| 70 trap claims | `evaluation/results-layers.json` |
+| Client replies | `evaluation/results-replies-*.json` |
+
+The count of 20 public posts was made by an AI assistant on 30 December 2026, on one site. No person has checked its marks.
+
+## What is where
+
+| Folder | What it holds |
+|---|---|
+| `src/` | The page: React, TypeScript, Vite |
+| `api/` | One review route and one health route: FastAPI on Vercel |
+| `briefready/` | The checks, the rules, the AI calls and the two lists of 12 decisions |
+| `evaluation/` | Made-up requests, trap claims, replies and every result |
+| `tests/`, `e2e/` | Tests for the checks, the server, the page and this README |
+| `docs/` | How it is built, how it was tested, the demo, the session sheet, pictures |
+| `slides/` | The script that builds the PDF |
+
+## Data rules we follow
+
+- **With your consent** the text goes to Google Gemini's free plan. Google may use it to improve its products, and people may read it ([terms](https://ai.google.dev/gemini-api/terms)). Use made-up requests only.
+- **No database.** Our logs hold the time, the outcome and the kind of error, never the message.
+- **A draft stays in your browser,** and only if you tick the box.
+- **The questions in an answer link** travel inside the link. Send it only to your client.
 
 ## Team CodersnextDoor
 

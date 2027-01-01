@@ -16,15 +16,17 @@ for (let i = 0; i < 60; i++) {
 const browser = await chromium.launch({ channel: process.env.BROWSER ?? "chrome" });
 const BAKERY = "Hi, we need a modern website for our bakery. It should have Home, Menu and Contact pages, and a form for cake orders. Our last site cost 20,000. We want it quickly, before the Pongal sale. My sister will send the photos and text.";
 
-async function page(size = { width: 1280, height: 860 }) {
+async function page(size = { width: 1280, height: 860 }, url = URL_) {
   const context = await browser.newContext({ viewport: size, permissions: ["clipboard-read", "clipboard-write"] });
   const p = await context.newPage();
   p.setDefaultTimeout(10_000);
   p.errors = [];
+  p.calls = [];  // every request, from the first one
+  p.on("request", (r) => p.calls.push(r.url()));
   p.on("pageerror", (e) => p.errors.push(String(e)));
   p.on("console", (m) => m.type() === "error" && !/status of (4|5)/.test(m.text()) && p.errors.push(m.text()));
   p.on("dialog", (d) => d.accept());
-  await p.goto(URL_);
+  await p.goto(url);
   return p;
 }
 async function check(p, text) {
@@ -137,11 +139,7 @@ const tests = {
     await check(p, BAKERY);
     await p.waitForSelector(".decision");
     const link = await copied(p, "Copy answer link");
-    const client = await page({ width: 360, height: 740 });
-    const calls = [];
-    client.on("request", (r) => calls.push(r.url()));
-    await client.goto("about:blank");
-    await client.goto(link);
+    const client = await page({ width: 360, height: 740 }, link);  // a fresh browser that never saw the start page
     await client.waitForSelector(".answer");
     assert.equal(await client.locator(".answer textarea").count(), 5);
     assert.ok(await fits(client), "client page fits");
@@ -151,8 +149,9 @@ const tests = {
     await client.screenshot({ path: `${shots}/client.png`, fullPage: true });
     const reply = await copied(client, "Copy my reply");
     assert.equal(reply, "Budget: We can spend ₹25,000.\nDeadline: not decided yet");
-    assert.ok(calls.every((u) => !u.includes("/api/")), "the client page calls no server route");
-    assert.ok(calls.every((u) => !new URL(u).pathname.includes("answer") && !u.split("#")[0].includes(link.split("=")[1])), "the questions are not in any request");
+    assert.ok(p.calls.some((u) => u.endsWith("/api/health")), "the counter sees calls on the normal page");
+    assert.deepEqual(client.calls.filter((u) => u.includes("/api/")), [], "the client page calls no server route");
+    assert.ok(client.calls.every((u) => !new URL(u).pathname.includes("answer") && !u.split("#")[0].includes(link.split("=")[1])), "the questions are not in any request");
     assert.deepEqual(client.errors, []);
     await p.fill("#reply", reply);
     await p.check(".reply .consent input");

@@ -138,7 +138,7 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
       <p className={`toast${said ? " show" : ""}`} role="status">{said}</p>
 
       <main className="work">
-        {run.saved && <p className="note"><b>Saved example.</b> This request is made up, and no AI ran just now. Everything on this page works, so try it.</p>}
+        {run.saved && <p className="note"><b>Saved example.</b> This request is made up, and no AI ran. We wrote the AI answers by hand, and the real checks judged them. Everything on this page works, so try it.</p>}
         {run.mode === "basic" && <p className="alert"><b>Basic check.</b> {AI_TROUBLE[run.ai_error] ?? ""} This is a word search. It can miss things, and it confirms nothing. Please read each point yourself.</p>}
         {run.mode === "ai" && !run.second_check && <p className="alert"><b>The second check did not run,</b> so nothing is confirmed. Please read each point yourself, or try again later.</p>}
         {run.instructions_found && <p className="alert">The message contains orders to an AI tool. We read them as text only, and nothing in that sentence can be confirmed.</p>}
@@ -258,7 +258,7 @@ function Verdict({ project, run, onPick }: { project: Project; run: Run; onPick:
             <thead><tr><th scope="col">Decision</th><th scope="col">If every quote were trusted</th><th scope="col">BriefReady writes</th><th scope="col">Why</th></tr></thead>
             <tbody>{held.map((h) => <tr key={h.field.id}><th scope="row">{h.field.label}</th><td data-head="If every quote were trusted"><s>{h.trusted}</s></td><td data-head="BriefReady writes"><b>{h.ours}</b></td><td data-head="Why">{h.why}</td></tr>)}</tbody>
           </table>
-          <p className="mute small">The second column is what the AI picked up before our checks. We ask it to list doubtful words too. The checks then decide.</p>
+          <p className="mute small">{run.saved ? "In this saved example, we wrote the first suggestions by hand." : "“If every quote were trusted” shows what the AI picked up before our checks. We ask it to list doubtful words too."} The checks then decide.</p>
         </details>
       )}
     </section>
