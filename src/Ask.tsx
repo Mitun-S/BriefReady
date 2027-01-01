@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Health } from "./App.tsx";
+import { useClientLines, WhoIsClient } from "./ClientLines.tsx";
 import { SAMPLES } from "./samples.ts";
 import { countHidden, mask } from "./lib/mask.ts";
 import type { Kind } from "./lib/types.ts";
@@ -43,8 +44,9 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
   const [preview, setPreview] = useState(false);
   const [ok, setOk] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const safe = mask(text);
-  const hidden = countHidden(text);
+  const lines = useClientLines(text);
+  const safe = mask(lines.clean);
+  const hidden = countHidden(lines.clean);
   const noAI = health !== null && !health.ai_ready;
   const show = (v: boolean) => { setPreview(v); if (v) requestAnimationFrame(() => heading.current?.focus()); };
 
@@ -71,18 +73,19 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
         {!preview ? (
           <form onSubmit={(e) => { e.preventDefault(); show(true); }}>
             <label htmlFor="message"><h2>The client's message</h2></label>
-            <textarea id="message" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the WhatsApp message or email here. English, or Tamil and English mixed." aria-describedby="count" />
+            <textarea id="message" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the WhatsApp message or email here. English, or mixed with Tamil or Hindi." aria-describedby="count" />
             <div className="row spread">
               <p className="samples"><span>Try a made-up one:</span>{SAMPLES.map((s) => <button type="button" key={s.name} className="link" onClick={() => setText(s.text)}>{s.name}</button>)}</p>
-              <p id="count" className="mute">{text.length.toLocaleString("en-IN")} of 4,000</p>
+              <p id="count" className="mute">{lines.clean.length.toLocaleString("en-IN")} of 4,000</p>
             </div>
-            <TooLong text={text} />
-            <button className="main" disabled={!text.trim() || text.length > MAX}>Preview what will be sent</button>
+            <WhoIsClient lines={lines} />
+            <TooLong text={lines.clean} />
+            <button className="main" disabled={!lines.clean.trim() || lines.clean.length > MAX}>Preview what will be sent</button>
           </form>
         ) : (
           <section>
             <h2 ref={heading} tabIndex={-1}>This is exactly what will be sent</h2>
-            <p className="mute">{hidden ? `${hidden} phone number${hidden > 1 ? "s or emails are" : " or email is"} hidden.` : "No phone number or email was found."} Names are not hidden. Please remove them yourself.</p>
+            <p className="mute">{hidden ? `${hidden} phone number${hidden > 1 ? "s or emails are" : " or email is"} hidden.` : "No phone number or email was found."} {lines.chat ? `Names, times and ${lines.leftOut} other ${lines.leftOut === 1 ? "line" : "lines"} of the chat were left out. ` : ""}Names inside the text are not hidden. Please remove them yourself.</p>
             <blockquote className="sheet">{safe}</blockquote>
             {noAI ? <p className="alert">The AI check is not set up on this server yet. You can use the basic check.</p> : <Consent ok={ok} setOk={setOk} />}
             <div className="row">

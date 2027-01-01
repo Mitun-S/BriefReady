@@ -14,27 +14,46 @@ class Sentence:
     start: int
     end: int
     text: str
+    heading: str = ""  # the heading above a list, such as "Not needed:"
+
+
+HEADING = re.compile(r"\s*[*_#]{0,3}\s*([^\r\n.!?]{2,60}?)\s*(?::\s*[*_]{0,3}|(?<=[*_]))\s*")
 
 
 def split_sentences(text: str, entry: int = 0, first: int = 1) -> list[Sentence]:
     spans = []
+    heading, in_list, last_end = "", False, 0
     for line in re.finditer(r"[^\r\n]+", text):
-        start = line.start() + BULLET.match(line.group()).end()
+        bullet = BULLET.match(line.group()).end()
+        listed = bool(line.group()[:bullet].strip())
+        gap = len(re.findall(r"\r\n|\r|\n", text[last_end:line.start()])) > 1 or not line.group().strip()
+        last_end = line.end()
+        if not line.group().strip():
+            continue
+        title = HEADING.fullmatch(line.group()[bullet:])
+        # A heading covers the list below it. Normal text after the list, or a new "Label: value" line, ends it.
+        if title:
+            heading, in_list = title.group(1), False
+        elif not listed and (in_list or gap or re.match(r"\s*[^\s:][^:]{1,40}:\s", line.group())):
+            heading = ""
+        in_list = in_list or listed
+        above = "" if title else heading
+        start = line.start() + bullet
         for stop in END.finditer(text, start, line.end()):
             word = re.search(r"([\w.]*\w)\.$", text[start:stop.start() + 1])
             if word and text[stop.start()] == "." and word.group(1).lower() in ABBREVIATIONS:
                 continue
-            spans.append((start, stop.end()))
+            spans.append((start, stop.end(), above))
             start = stop.end()
-        spans.append((start, line.end()))
+        spans.append((start, line.end(), above))
     out = []
-    for a, b in spans:
+    for a, b, above in spans:
         while a < b and text[a].isspace():
             a += 1
         while b > a and text[b - 1].isspace():
             b -= 1
         if re.search(r"\w", text[a:b]):
-            out.append(Sentence(f"S{first + len(out)}", entry, a, b, text[a:b]))
+            out.append(Sentence(f"S{first + len(out)}", entry, a, b, text[a:b], above))
     return out
 
 

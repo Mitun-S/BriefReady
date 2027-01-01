@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Health, Run } from "./App.tsx";
+import { useClientLines, WhoIsClient } from "./ClientLines.tsx";
 import { Consent, MAX, TooLong, Waiting } from "./Ask.tsx";
 import { sendReview, withReply } from "./lib/api.ts";
 import { briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, fieldsOf, historyToText, live, nameOf, questions, questionsToText, statusOf, stopped, TBC, TOP, verdict } from "./lib/brief.ts";
@@ -274,7 +275,8 @@ function Reply({ project, setProject, run, setRun, health, problemText, tell }: 
   const [problem, setProblem] = useState("");
   const [result, setResult] = useState("");
   const noAI = health !== null && !health.ai_ready;
-  const safe = mask(text);
+  const lines = useClientLines(text);
+  const safe = mask(lines.clean);
   if (project.entries.length >= 6) return <p className="mute">This project has five replies. Please start a new request.</p>;
 
   const send = async (mode: "ai" | "basic") => {
@@ -307,8 +309,9 @@ function Reply({ project, setProject, run, setRun, health, problemText, tell }: 
       <h2>Did the client reply?</h2>
       <label htmlFor="reply" className="mute">Paste the reply. Each new answer closes only its own decision.</label>
       <textarea id="reply" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      <WhoIsClient lines={lines} />
       <TooLong text={safe} />
-      {text.trim() && safe.length <= MAX && (
+      {safe.trim() && safe.length <= MAX && (
         <>
           {safe !== text && <p className="mute">Will be sent as: <q>{safe}</q></p>}
           {!noAI && <p className="mute">Your first message is sent again with it.</p>}

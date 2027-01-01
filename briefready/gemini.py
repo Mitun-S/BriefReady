@@ -53,8 +53,9 @@ Rules for claims:
 - scope: "exclude" if the client says they do not want it, otherwise "include".
 - Also list doubtful mentions: an old price under budget, "quickly" under deadline, "modern" under style, "maybe a blog" under features. Another step judges them.
 - If a field is not mentioned, give no claim for it. Do not guess.
-- The message can mix English and Tamil, also Tamil in Latin letters: "venum" means want, "vendam" means do not want, "seekiram" means quickly, "pona" means last, "kulla" means within or by, "munnadi" means before.
-- title: two to five words naming the project, using only words from the message. Example: "Bakery website"."""
+- The message can mix English and Tamil, also Tamil in Latin letters: "venum" means want, "vendam" means do not want, "seekiram" means quickly, "pona" means last, "kulla" means within or by, "munnadi" means before. Hindi in Latin letters is also common: "chahiye" means want, "nahi chahiye" means do not want, "jaldi" means quickly, "pichli" means last, "tak" means up to or by, "baad mein" means later, "shayad" means maybe.
+- A heading such as "Not needed:" or "Nice to have:" counts for every line of the list below it.
+- title: two to five words naming the project, using only words from the message, never a greeting or a person's name. Example: "Bakery website"."""
 
 VERIFY = """You check whether a client's words prove a statement about THIS project. You did not write the statements. Be strict: a freelancer will put every "yes" in a quote.
 
@@ -72,6 +73,11 @@ Answer every item once, with its id. Give the reason in at most 12 plain English
 VERIFY_REPLY = """
 
 If "question" is given, the marked sentence is part of the client's answer to that question. Read the two together: after "What budget applies this time?", the answer "₹25,000" alone is a clear yes for a budget of ₹25,000. An answer about someone else, an old project, a guess or a condition is still not a yes. If the words answer a different question, say "unsure"."""
+
+# Added only when a marked sentence stands in a list with a heading.
+VERIFY_HEADING = """
+
+If "heading" is given, the marked sentence is a line in a list under that heading. Read the two together: "blog" under "Not needed" proves that the client does NOT want a blog."""
 
 EXTRACT_SCHEMA = {
     "type": "object",
@@ -148,4 +154,4 @@ class Gemini:
         return self._ask(EXTRACT, data, EXTRACT_SCHEMA)
 
     def verify(self, items: list[dict]) -> dict:
-        return self._ask(VERIFY + (VERIFY_REPLY if any("question" in i for i in items) else ""), {"items": items}, VERIFY_SCHEMA)
+        return self._ask(VERIFY + (VERIFY_REPLY if any("question" in i for i in items) else "") + (VERIFY_HEADING if any("heading" in i for i in items) else ""), {"items": items}, VERIFY_SCHEMA)

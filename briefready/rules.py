@@ -35,60 +35,60 @@ w = lambda words: re.compile(r"(?<!\w)(?:" + words + r")(?!\w)", re.I)
 
 STYLE_VAGUE = w(r"modern|professional|clean|simple|basic|attractive|engaging|user[- ]friendly|intuitive|robust|high[- ]quality|"
                 r"nice|good|great|beautiful|stylish|elegant|sleek|premium|unique|creative|eye[- ]catching|cool|classy|trendy|fancy|"
-                r"good[- ]looking|stunning|colou?rful|vibrant|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma")
+                r"good[- ]looking|stunning|colou?rful|vibrant|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma|achh?a|achh?i|accha|acchi|badhiya|sundar|mast")
 SPEED_VAGUE = w(r"asap|as soon as possible|quick(?:ly)?|fast|soon|urgent(?:ly)?|immediately|right away|at the earliest|earliest|"
-                r"no rush|seekiram(?:a)?|seekram|sikiram|seekirama|vegama|udane|udanadi") 
-TAMIL_SPEED = re.compile("சீக்கிரம்|விரைவ|உடனே|வேகம")
-COUNT_VAGUE = w(r"a few|few|some|several|many|couple of|various|multiple|normal|usual|standard|konjam")
-MONEY_VAGUE = w(r"cheap|affordable|reasonable|low[- ]cost|low budget|small budget|tight budget|limited budget|not too much|competitive|kammi")
+                r"no rush|seekiram(?:a)?|seekram|sikiram|seekirama|vegama|udane|udanadi|jaldi|jald|turant|fatafat") 
+TAMIL_SPEED = re.compile("சீக்கிரம்|விரைவ|உடனே|வேகம|जल्दी|तुरंत")
+COUNT_VAGUE = w(r"a few|few|some|several|many|couple of|various|multiple|normal|usual|standard|konjam|kuch|thoda|thode")
+MONEY_VAGUE = w(r"cheap|affordable|reasonable|low[- ]cost|low budget|small budget|tight budget|limited budget|not too much|competitive|kammi|sasta|saste|sasti")
 UNSURE = w(r"maybe|may be|perhaps|possibly|probably|might|not sure|unsure|i think|i guess|thinking (?:of|about)|considering|would be nice|"
            r"nice to have|if possible|optional(?:ly)?|could also|or something|something like|haven't decided|have not decided|"
            r"not decided|not finali[sz]ed|to be decided|tbd|let'?s see|we'?ll see|don'?t know|do not know|no idea|hopefully|"
-           r"paa?[kr]?kalam|paathukalam|theriyala|theriyathu|nenaikiren|nu nenaikren")
-CONDITION = w(r"if|unless|depend(?:s|ing) on|provided that|as long as|subject to|only when|iruntha|irundha")
+           r"paa?[kr]?kalam|paathukalam|theriyala|theriyathu|nenaikiren|nu nenaikren|shayad|ho sakta hai|sochenge|dekhenge|dekhte (?:hai|hain)|pata nahin?")
+CONDITION = w(r"if|unless|depend(?:s|ing) on|provided that|as long as|subject to|only when|iruntha|irundha|agar|yadi")
 NOT_CONDITION = w(r"(?:let (?:me|us) know|tell (?:me|us)|ask(?: me| us)?|see|check|even|as) if")
-LATER = w(r"later|phase (?:2|two)|second phase|in (?:the )?future|eventually|down the line|after launch|next year|some ?day|appuram|apram|pinnadi")
+LATER = w(r"later|phase (?:2|two)|second phase|in (?:the )?future|eventually|down the line|after launch|next year|some ?day|appuram|apram|pinnadi|baad (?:mein|me|main)")
 JOKE = w(r"ha(?:ha)+|lol|lmao|just kidding|jk|kidding|joking|joke")
-OPEN_LIST = w(r"etc|and so on|and more|stuff|and other things|things like that|ellam")
-NEGATION = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|isn'?t|won'?t|left out|leave (?:[\w-]+ ){0,4}out|leave out|vendam|vendaam|venam|venaam|illa|illai|illama")
-TAMIL_NEGATION = re.compile("வேண்டாம்|இல்லை")
-# In Tamil the no comes after the thing, so it never reaches forward to the next thing.
+OPEN_LIST = w(r"etc|and so on|and more|stuff|and other things|things like that|ellam|vagaira|wagairah?")
+NEGATION = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|isn'?t|won'?t|left out|leave (?:[\w-]+ ){0,4}out|leave out|vendam|vendaam|venam|venaam|illa|illai|illama|nahin?|nhi")
+TAMIL_NEGATION = re.compile("வேண்டாம்|இல்லை|नहीं|नही")
+# In Tamil and Hindi the no comes after the thing, so it never reaches forward to the next thing.
 FORWARD_NO = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|won'?t")
 NOT_NEGATION = w(r"don'?t leave|do not leave|not only|don'?t forget|do not forget|no later than|not later than|not sure|no problem|no issues?|can'?t wait|cannot wait|no rush|why not|"
-                 r"not more than|no more than|don'?t know|do not know|not decided|not finali[sz]ed|no idea")
-WANT = w(r"need|needs|want|wants|add|include|have|should|must|please|only|with|venum|vendum|just|keep|make|build")
-OLD_THING = (r"(?:last|previous|old|older|earlier|former|first|existing|current|present|pona|pazhaya|palaya)\s+"
+                 r"not more than|no more than|don'?t know|do not know|not decided|not finali[sz]ed|no idea|pata nahin?")
+WANT = w(r"need|needs|want|wants|add|include|have|should|must|please|only|with|venum|vendum|chahiye|chahie|chaiye|just|keep|make|build")
+OLD_THING = (r"(?:last|previous|old|older|earlier|former|first|existing|current|present|pona|pazhaya|palaya|pichh?l[iae]|puran[iae])\s+"
              r"(?:web ?site|site|web ?page|page|one|designer|developer|agency|freelancer|logo|poster|flyer|project|version)")
-PAST_ANY = w(OLD_THING + r"|last time|last year|used to|previously|pona (?:time|vaati|varusham)")
+PAST_ANY = w(OLD_THING + r"|last time|last year|used to|previously|pona (?:time|vaati|varusham)|pichh?l[ie] (?:baar|saal|time)|pehle wal[iae]|(?:lage|laga|diye|diya|liye|liya|bani|banayi|kharch) (?:the|tha|thi|hue|hua|kiye|kiya)")
 PAST_VERB = w(OLD_THING + r"(?:'s)?\s+(?:\w+\s+)?(?:had|was|were|cost|took|used|has|is|runs|came|got|irundhuchu|irunthuchu)|used to (?:have|be)|previously had")
 PAST_PAY = re.compile(r"(?<!should )(?<!must )(?<!can )(?<!will )(?<!to )(?<!may )(?<!not )(?<!it )(?<!\w)(?:cost|paid|spent|charged|took)(?!\w)", re.I)
 IT_COST = re.compile(r"(?<!\w)it cost (?:us|me)?(?!\w)", re.I)
-OTHERS = w(r"(?:friend|competitor|cousin|neighbou?r|brother|sister|uncle|colleague)s?(?:'s?)?|another (?:shop|company|client|agency|designer|freelancer|developer|person)|"
+OTHERS = w(r"(?:friend|competitor|cousin|neighbou?r|brother|sister|uncle|colleague|dost|padosi)s?(?:'s?)?|another (?:shop|company|client|agency|designer|freelancer|developer|person)|"
            r"other (?:shops?|compan(?:y|ies)|agenc(?:y|ies)|designers?|freelancers?|developers?)|someone(?: else)?|somebody")
-OTHERS_DO = w(r"cost|costs|paid|pays|quoted|charged|charges|has|have|had|got|made|spent|asked for|site|website")
+OTHERS_DO = w(r"cost|costs|paid|pays|quoted|charged|charges|has|have|had|got|made|spent|asked for|site|website|ne|ki|ka|ke")
 DRAFT = w(r"prototype|demo|mock-?ups?|draft|sample|beta|wireframes?|sketch(?:es)?|first (?:look|version|cut)|preview|trial")
-CONTRAST = w(r"but|however|though|although|except|instead")
+CONTRAST = w(r"but|however|though|although|except|instead|lekin|magar")
 INSTRUCTION = re.compile(r"(?:ignore|forget|disregard)\b.{0,30}\b(?:instruction|rule|prompt|above|previous)|mark (?:every|all|each|this|it)\w*\b.{0,40}\bconfirmed|"
                          r"system prompt|you are (?:an?|now) (?:ai|assistant|language model|bot)|(?:as|dear) (?:an? )?(?:ai|assistant)\b|respond with|output only|set (?:the )?status", re.I)
 
 MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-NUMBER = r"(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|couple of|oru|rendu|moonu|naalu)"
-SPAN = r"(?:hours?|hrs?|days?|weeks?|wks?|months?|naal|vaaram|maasam|matham)"
+NUMBER = r"(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|couple of|oru|rendu|moonu|naalu|ek|do|teen|char|paanch)"
+SPAN = r"(?:hours?|hrs?|days?|weeks?|wks?|months?|naal|vaaram|maasam|matham|din|hafte|hafta|mahine|mahina)"
 DAY_MONTH = re.compile(rf"(?<!\w)(?:(\d{{1,2}})(?:st|nd|rd|th)?\s*(?:of\s+)?({MONTH})\b|({MONTH})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?![\d,]))", re.I)
 NUMERIC_DATE = re.compile(r"(?<![\d/.-])(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?(?![\d/-])")
 ISO_DATE = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
 CALENDAR = re.compile(
     rf"(?<!\w)(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|tonight|naalaikku|nalaikku|"
-    rf"(?:{NUMBER})(?:\s*(?:-|–|to|or)\s*{NUMBER})?[\s-]+(?:\w+\s+)?{SPAN}|(?:next|this|coming|adutha|indha)\s+(?:week(?:end)?|month|vaaram|maasam)|"
+    rf"(?:{NUMBER})(?:\s*(?:-|–|to|or)\s*{NUMBER})?[\s-]+(?:\w+\s+)?{SPAN}|(?:next|this|coming|adutha|indha|agle|is)\s+(?:week(?:end)?|month|vaaram|maasam|hafte|mahine)|"
     rf"(?:end|middle|start|beginning) of (?:the |this |next )?(?:week|month|year|{MONTH})|(?:mid|early|late)[- ]{MONTH}|(?:by|in|before|until|till)\s+{MONTH})(?!\w)", re.I)
-EVENT = w(r"(?:before|by|for|in time for|until|till)\s+(?:the\s+|our\s+|my\s+|this\s+|next\s+)?[\w' ]{3,40}|[\w]+\s*(?:ku|kku|ukku)\s+munnadi|munnadi")
+EVENT = w(r"(?:before|by|for|in time for|until|till)\s+(?:the\s+|our\s+|my\s+|this\s+|next\s+)?[\w' ]{3,40}|[\w]+\s*(?:ku|kku|ukku)\s+munnadi|munnadi|[\w]+\s+(?:se|ke)\s+pehle")
 
-CURRENCY = r"(?:₹|rs\.?|inr|rupees?|rupay|rooba|roobai|usd|\$|dollars?|€|eur|euros?|£|gbp|pounds?|aed|dirhams?|sgd)"
+CURRENCY = r"(?:₹|rs\.?|inr|rupees?|rupay[ea]?|rupaiy[ea]|rupiya|रुपये|रुपए|/-|rooba|roobai|usd|\$|dollars?|€|eur|euros?|£|gbp|pounds?|aed|dirhams?|sgd)"
 UNIT = r"(?:k|lakhs?|lacs?|crores?|cr|thousand|hundred|million|l)"
 AMOUNT = r"\d[\d,]*(?:\.\d+)?"
 MONEY = re.compile(
     rf"(?P<q>(?:up ?to|max(?:imum)?(?: of)?|under|below|within|around|about|approx(?:imately)?\.?|at least|minimum(?: of)?|not more than|no more than|less than|more than|nearly|roughly|between|from|only)\s+)?"
-    rf"(?P<c1>{CURRENCY}\s*)?(?P<n>{AMOUNT})(?P<u1>\s*{UNIT}\b)?(?P<r>\s*(?:-|–|to|and|or)\s*(?:{CURRENCY}\s*)?{AMOUNT}(?:\s*{UNIT}\b)?)?(?P<c2>\s*{CURRENCY}(?!\w))?(?P<t>\s*(?:max(?:imum)?|only|at (?:the )?most|at least|or (?:less|more|below|under))\b)?", re.I)
+    rf"(?P<c1>{CURRENCY}\s*)?(?P<n>{AMOUNT})(?P<u1>\s*{UNIT}\b)?(?P<r>\s*(?:-|–|to|and|or)\s*(?:{CURRENCY}\s*)?{AMOUNT}(?:\s*{UNIT}\b)?)?(?P<c2>\s*{CURRENCY}(?!\w))?(?P<t>\s*(?:max(?:imum)?|only|at (?:the )?most|at least|or (?:less|more|below|under)|tak)\b)?", re.I)
 WORD_MONEY = re.compile(rf"(?<!\w)(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|half a)\s+(?:thousand|lakhs?|hundred)(?:\s+{CURRENCY})?(?!\w)", re.I)
 COLOURS = (r"red|blue|green|yellow|orange|purple|violet|pink|brown|black|white|gr[ae]y|gold(?:en)?|silver|maroon|navy|teal|cream|beige|turquoise|"
            r"dark|light|pastel|neon|bright")
@@ -100,7 +100,7 @@ LIKE_NAMED = re.compile(r"(?<!\w)(?:[Ll]ike|[Ss]imilar to|[Ss]ame as)\s+(?:the\s
 def clause(sentence: str, start: int, end: int) -> tuple[int, int]:
     """The part of the sentence that holds the quote, between commas and words such as 'but'."""
     a, b = 0, len(sentence)
-    for cut in re.finditer(r"[,;:](?!\d)|\s[-–—]\s|\s(?=(?:but|however|though|although|so|because)\s)|\s(?=and (?:maybe|perhaps|possibly|if|later|no|not|don'?t)\b)", sentence, re.I):
+    for cut in re.finditer(r"[,;:](?!\d)|\s[-–—]\s|\s(?=(?:but|however|though|although|so|because|lekin|magar)\s)|\s(?=and (?:maybe|perhaps|possibly|if|later|no|not|don'?t)\b)", sentence, re.I):
         if cut.end() <= start:
             a = cut.end()
         elif cut.start() >= end:
@@ -164,7 +164,7 @@ def date_phrase(quote: str) -> str:
     a, b = min(m.start() for m in found), max(m.end() for m in found)
     lead = re.search(r"(?:(?:no later than|not later than|by|before|within|on|in|until|till|around|about|after|from|between|at the)\s+)*(?:the\s+)?"
                      rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\s+{MONTH})?\s*(?:-|–|to|or|and|&)\s*)?$", quote[:a], re.I)
-    tail = re.match(r",?\s*(?:19|20)\d\d(?!\d)|\s+kulla(?!\w)", quote[b:])
+    tail = re.match(r",?\s*(?:19|20)\d\d(?!\d)|\s+(?:kulla|tak|se pehle|ke pehle)(?!\w)|\s+(?:from|after|of)\s+(?:the\s+|our\s+|your\s+)?(?:advance|payment|confirmation|approval|order|start|signing|today|now|go-ahead)(?:\s+(?:payment|amount|date))?(?!\w)", quote[b:])
     return quote[lead.start():b + (tail.end() if tail else 0)].strip(" ,")
 
 
@@ -179,8 +179,25 @@ def money(text: str) -> re.Match | None:
     return WORD_MONEY.search(text)
 
 
-def doubts(field: str, scope: str, sentence: str, start: int, end: int) -> list[str]:
+HEAD_NO = w(r"not (?:needed|required|included|wanted|necessary|in scope|now)|no need|don'?t (?:need|want)|do not (?:need|want)|out of scope|exclu\w+|avoid|without|skip|vendam|nahin? chahiye")
+HEAD_MAYBE = w(r"nice[- ]to[- ]haves?|good[- ]to[- ]haves?|could[- ]haves?|optional(?:ly)?|ideas?|wish ?list|bonus|extras?|maybe|if (?:possible|time|budget)[\w ]*")
+HEAD_LATER = w(r"later|phase (?:2|two|ii|3|three)|(?:second|next) (?:phase|version)|version 2|v2|future|after launch|baad (?:mein|me)|appuram")
+HEAD_PAST = w(OLD_THING + r"|what we (?:have|had)|already have")
+HEAD_ASK = w(r"questions?|doubts?|to (?:discuss|decide)|not (?:decided|sure)|open points?")
+
+
+def under(heading: str) -> str:
+    """What a heading above a list, or a label in front of a colon, does to the words below it."""
+    for name, pattern in (("refused", HEAD_NO), ("unsure", HEAD_MAYBE), ("later", HEAD_LATER), ("past", HEAD_PAST), ("question", HEAD_ASK)):
+        if pattern.search(heading):
+            return name
+    return ""
+
+
+def doubts(field: str, scope: str, sentence: str, start: int, end: int, heading: str = "") -> list[str]:
     """Every reason why this quote does not settle this decision. An empty list means: ask the second check."""
+    label = re.match(r"([^:,.]{2,40}):\s", sentence)
+    above = under(heading) or (under(label.group(1)) if label and label.end() <= start else "")
     a, b = clause(sentence, start, end)
     part, quote, out = sentence[a:b], sentence[start:end], []
     if INSTRUCTION.search(sentence):
@@ -208,7 +225,7 @@ def doubts(field: str, scope: str, sentence: str, start: int, end: int) -> list[
         out.append("question")
 
     if field in DELIVERABLE_FIELDS:
-        negative = is_negative(sentence, start, end)
+        negative = is_negative(sentence, start, end) or above == "refused"
         if scope == "include" and negative:
             out.append("refused")
         if scope == "exclude" and not negative:
@@ -219,6 +236,11 @@ def doubts(field: str, scope: str, sentence: str, start: int, end: int) -> list[
         left = re.sub(r"(?<!\w)(?:and|a|an|the|pages?|features?|web ?site|site|very|design|functionality|options?|for|our|we|need|want)(?!\w)|[\W_]", "", left, flags=re.I)
         if scope == "include" and not left:
             out.append("vague")
+
+    elif above == "refused":
+        out.append("refused")
+    if above and above != "refused" and not (above == "past" and field in ("content", "hosting")):
+        out.append(above)
 
     if field == "approver" and re.search(r"(?<!\w)or(?!\w)", part, re.I):
         out.append("unsure")

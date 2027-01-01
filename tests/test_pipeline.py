@@ -237,3 +237,17 @@ def test_the_ais_own_words_are_kept_apart_from_what_the_rules_add():
     r = run("We need a modern website. Our last site cost 20,000.", [raw("budget", "20,000", "S2", "Our last site cost 20,000")])
     said = {c["field"]: c["said"] for c in r["claims"]}
     assert said == {"budget": "20,000", "style": ""}  # a word rule found "modern", not the AI
+
+
+def test_a_list_under_not_needed_is_a_clear_no():
+    ai = FakeAI([raw("features", "blog", "S4", "blog", "Blog", "exclude")])
+    r = review(ReviewRequest(entries=["Website needed:\n- Contact form\n\nNot needed:\n- blog"], mode="ai", consent=True), ai)
+    blog = next(c for c in r["claims"] if c["quote"] == "blog")
+    assert blog["status"] == "confirmed" and blog["scope"] == "exclude"
+    assert ai.seen[0]["heading"] == "Not needed"
+
+
+def test_an_app_gets_its_own_twelve_decisions():
+    r = review(ReviewRequest(entries=["I need a mobile app for food delivery. It must work on Android and iPhone."], consent=True),
+               FakeAI([raw("format", "Android and iPhone", "S2", "It must work on Android and iPhone")], kind="project", title="food delivery app"))
+    assert r["kind"] == "project" and len(r["statuses"]) == 12 and r["statuses"]["format"] == "confirmed"

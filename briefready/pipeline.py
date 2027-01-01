@@ -78,7 +78,7 @@ def check(raws: list[dict], sentences: list[Sentence], texts: list[str], kind: s
         if key in seen:
             continue
         seen.add(key)
-        reasons = doubts(raw.field, raw.scope, s.text, start, end)
+        reasons = doubts(raw.field, raw.scope, s.text, start, end, s.heading)
         text = texts[s.entry]
         claims.append(Claim(
             id=f"C{first_id + len(claims)}", field=raw.field, value=value, deliverable=deliverable, scope=raw.scope,
@@ -101,6 +101,8 @@ def second_check(ai, claims: list[Claim], sentences: list[Sentence], kind: str, 
         said = c.deliverable if c.field in DELIVERABLE_FIELDS else c.value
         item = {"id": c.id, "statement": f"{FIELDS[kind][c.field]['label']}: {said}" + (" (the client does NOT want this)" if c.scope == "exclude" else ""),
                 "topic": FIELDS[kind][c.field]["means"], "before": near(i - 1), "marked_sentence": sentences[i].text, "after": near(i + 1)}
+        if sentences[i].heading:
+            item["heading"] = sentences[i].heading
         if c.entry and c.field in asked:
             item["question"] = asked[c.field]
         items.append(item)

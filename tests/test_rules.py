@@ -1,7 +1,7 @@
 import pytest
 
-from briefready.rules import doubts, grounded, money
-from briefready.text import locate
+from briefready.rules import date_phrase, doubts, grounded, money
+from briefready.text import locate, split_sentences
 
 
 def why(field, sentence, quote, scope="include"):
@@ -118,3 +118,42 @@ def test_a_limit_after_the_amount_is_kept(text):
 ])
 def test_tamil_and_english(field, sentence, quote, scope, settled):
     assert (why(field, sentence, quote, scope) == []) is settled, why(field, sentence, quote, scope)
+
+
+# Found on 2 January with judge-style messages. Each of these was wrong before.
+@pytest.mark.parametrize("heading,quote,scope,reason", [
+    ("Not needed", "blog", "exclude", None), ("Not needed", "blog", "include", "refused"), ("Out of scope", "blog", "include", "refused"),
+    ("Nice to have", "blog", "include", "unsure"), ("Phase 2", "blog", "include", "later"), ("Requirements", "blog", "include", None), ("", "blog", "include", None),
+])
+def test_a_heading_counts_for_the_list_below_it(heading, quote, scope, reason):
+    assert doubts("features", scope, quote, 0, len(quote), heading) == ([reason] if reason else [])
+
+
+def test_a_heading_ends_where_its_list_ends():
+    text = "Requirements:\n1. Contact form\n\nNot needed:\n- online payment\n- blog\n\nTimeline: 6 weeks from advance payment\nWe send photos."
+    got = {s.text: s.heading for s in split_sentences(text)}
+    assert got["Contact form"] == "Requirements" and got["online payment"] == got["blog"] == "Not needed"
+    assert got["Timeline: 6 weeks from advance payment"] == got["We send photos."] == ""
+
+
+@pytest.mark.parametrize("field,sentence,quote,scope,settled", [
+    ("features", "Online payment nahi chahiye.", "Online payment", "exclude", True),       # do not want
+    ("features", "Online payment nahi chahiye.", "Online payment", "include", False),
+    ("features", "Booking form chahiye.", "Booking form", "include", True),                 # want
+    ("features", "Blog baad mein dekhenge.", "Blog", "include", False),                     # later, we will see
+    ("features", "Shayad gallery bhi.", "gallery", "include", False),                       # maybe
+    ("deadline", "Website chahiye, jaldi.", "jaldi", "include", False),                     # quickly
+    ("deadline", "20 January tak chahiye.", "20 January tak", "include", True),             # by 20 January
+    ("deadline", "Diwali se pehle chahiye.", "Diwali se pehle", "include", False),          # before Diwali
+    ("budget", "Budget 20,000 rupaye tak.", "20,000 rupaye tak", "include", True),          # up to 20,000 rupees
+    ("budget", "Pichli site 15,000 rupaye mein bani thi.", "15,000 rupaye", "include", False),  # the last site
+    ("budget", "Budget 25,000/- only.", "25,000/- only", "include", True),
+    ("style", "Design accha hona chahiye.", "accha", "include", False),                     # good
+])
+def test_hindi_and_english(field, sentence, quote, scope, settled):
+    assert (why(field, sentence, quote, scope) == []) is settled, why(field, sentence, quote, scope)
+
+
+def test_the_condition_of_a_deadline_is_kept():
+    assert date_phrase("Timeline: 6 weeks from advance payment") == "6 weeks from advance payment"
+    assert money("Budget 20,000 rupaye tak").group() == "20,000 rupaye tak"
