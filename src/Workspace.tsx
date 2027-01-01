@@ -5,7 +5,7 @@ import { Consent, MAX, TooLong, Waiting } from "./Ask.tsx";
 import { sendReview, withReply } from "./lib/api.ts";
 import { briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, fieldsOf, historyToText, live, nameOf, questions, questionsToText, statusOf, stopped, TBC, TOP, verdict } from "./lib/brief.ts";
 import { copy } from "./lib/copy.ts";
-import { answerLink } from "./lib/link.ts";
+import { answerLink, correctionIn } from "./lib/link.ts";
 import { mask } from "./lib/mask.ts";
 import type { Claim, Field, Project, Status } from "./lib/types.ts";
 
@@ -222,7 +222,7 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
               <div className="send">
                 <p className="row"><button type="button" onClick={() => put("Answer link", answerLink(project, location.href))}>Copy answer link</button>
                   {"share" in navigator && <button type="button" onClick={share}>Share the questions</button>}</p>
-                <p className="mute small">Your client opens the link, types short answers and sends you one reply. The questions are inside the link, so send it only to your client.</p>
+                <p className="mute small">Your client opens the link, types short answers, can correct what you noted, and sends you one reply. The questions and the confirmed points are inside the link, so send it only to your client.</p>
               </div>
             )}
             {rest.length > 0 && (
@@ -298,6 +298,7 @@ function Reply({ project, setProject, run, setRun, health, problemText, tell }: 
     setResult([
       closed.length ? `This reply settled: ${closed.join(", ")}.` : "This reply settled nothing by itself.",
       `${before.unclear + before.missing} open decisions before, ${after.unclear + after.missing} now.`,
+      correctionIn(safe) ? `The client sent a correction: “${correctionIn(safe)}”. Please check that point yourself.` : "",
       next.replaced.length ? `The client's answer took the place of your own note on: ${next.replaced.join(", ")}.` : "",
     ].filter(Boolean).join(" "));
     setText("");

@@ -54,6 +54,15 @@ export function App() {
     }
   }, [keep, project, run]);
 
+  // Real work that is not kept as a draft would be lost on a refresh, so the browser asks first.
+  const unsaved = !!project && !!run && !run.saved && !keep;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
   const open = (r: Review, isSaved = false) => {
     setProject(toProject(r));
     setRun({ mode: r.mode, ai_error: r.ai_error, second_check: r.second_check, dropped: r.dropped, instructions_found: r.instructions_found, model: r.model, ms: r.ms, saved: isSaved });

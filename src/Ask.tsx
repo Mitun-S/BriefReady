@@ -53,12 +53,23 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
   return (
     <>
       <header className="hero">
+        <div>
         <p className="brand">BriefReady</p>
         <h1>Which parts of a client request are safe to put in a quote?</h1>
-        <p className="lead">Paste the message. See what the client really confirmed, what is unclear and what nobody has decided. Then copy five questions to send back.</p>
+        <p className="lead">Paste the message. See what the client really confirmed, what is unclear and what nobody has decided. Then send up to five questions. For websites, apps, designs, videos and other freelance work.</p>
         <p className="row examples"><button type="button" className="ghost" onClick={() => onExample("bakery")}>See a finished example</button>
           <button type="button" className="link" onClick={() => onExample("tamil")}>Finished, in Tamil and English</button>
           <button type="button" className="link" onClick={() => onExample("poster")}>Finished, for a poster</button></p>
+        </div>
+        <figure className="idea" aria-label="An example of the idea">
+          <p className="mute">The client wrote</p>
+          <q>Our last site cost 20,000.</q>
+          <p className="mute">A quick guess</p>
+          <p><s>Budget: 20,000</s></p>
+          <p className="mute">BriefReady</p>
+          <p><b>Budget: to be confirmed</b> <span className="tag unclear">Unclear</span></p>
+          <figcaption>The words are real, but that was the price of the old site. So you get a question to ask, not a false fact.</figcaption>
+        </figure>
       </header>
       <main className="paste">
         {problem && (

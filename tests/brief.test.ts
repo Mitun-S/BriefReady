@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { toProject, withReply } from "../src/lib/api.ts";
 import { ask, briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, historyToText, KINDS, questions, questionsToText, score, statusOf, stopped, verdict } from "../src/lib/brief.ts";
-import { answerLink, readLink, replyText, START } from "../src/lib/link.ts";
+import { answerLink, correctionIn, readLink, replyText, START } from "../src/lib/link.ts";
 import { countHidden, mask } from "../src/lib/mask.ts";
 import type { Claim, Project, Review } from "../src/lib/types.ts";
 
@@ -163,4 +163,30 @@ test("the comparison shows the AI's own words, and only where our checks said no
   assert.ok(stopped(p).every((s) => s.why));
   assert.deepEqual(stopped({ ...p, claims: p.claims.map((c) => ({ ...c, said: "" })) }), []);
   assert.equal(stopped({ ...p, added: { budget: "₹25,000" } }).length, 2);
+});
+
+test("the client link lists only confirmed points, and a correction travels in the reply", () => {
+  const p = { ...bakery(), added: { goal: "typed by the freelancer" } };
+  const asked = readLink(hashOf(p))!;
+  assert.deepEqual(asked.facts.map((f) => f.label), ["Pages", "Features", "Photos and text"]);
+  const reply = replyText(asked, { budget: "₹25,000" }, {}, "No Menu page.\nWe have no menu yet");
+  assert.match(reply, /^Budget: ₹25,000\nCorrection: No Menu page. We have no menu yet$/);
+  assert.equal(correctionIn(reply), "No Menu page. We have no menu yet");
+  assert.equal(correctionIn("Budget: ₹25,000"), "");
+});
+
+test("a link made before corrections existed still opens", () => {
+  const old = Buffer.from(JSON.stringify([1, "website", "T", [["goal", "Why?"]]])).toString("base64url");
+  assert.deepEqual(readLink(START + old)!.facts, []);
+  const bad = Buffer.from(JSON.stringify([1, "website", "T", [["goal", "Why?"]], [["password", "x"]]])).toString("base64url");
+  assert.equal(readLink(START + bad), null);
+});
+
+test("questions fit the kind of project", () => {
+  const app: Project = { ...bakery(), kind: "project", claims: [] };
+  const all = questions(app).map((q) => q.text).join(" ");
+  assert.match(all, /Android/);
+  assert.doesNotMatch(all, /\bsite\b|hosting|Can you tell me more/);
+  const style = claim({ id: "C90", field: "style", status: "unclear", reasons: ["vague"], quote: "modern" });
+  assert.doesNotMatch(ask({ ...app, claims: [style] }, "style"), /layout/);
 });

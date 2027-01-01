@@ -30,6 +30,12 @@ q, .message, .sheet { font-family: Georgia, "Times New Roman", serif; font-style
 q { quotes: "“" "”"; overflow-wrap: anywhere; }
 
 .hero { background: var(--navy); color: #fff; padding: 1.4rem max(1.2rem, calc((100vw - 1080px) / 2)) 6.5rem; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 3rem; align-items: center; }
+.idea { margin: 1rem 0 0; background: var(--cream); color: var(--navy); border-radius: 14px; padding: 1.2rem 1.4rem; display: grid; gap: 0.15rem; }
+.idea .mute:not(:first-child) { margin-top: 0.7rem; }
+.idea q { font-size: 1.25rem; }
+.idea s { color: var(--badink); }
+.idea figcaption { border-top: 1px solid var(--line); margin-top: 0.8rem; padding-top: 0.7rem; font-size: 0.93rem; }
 .brand { font-weight: 700; font-size: 1.2rem; }
 .hero h1 { margin: 2.2rem 0 0.9rem; }
 .lead { color: var(--mint); font-size: 1.15rem; max-width: 56ch; }
@@ -132,6 +138,12 @@ summary { cursor: pointer; font-weight: 600; color: var(--green); min-height: 32
 .answer .questions { gap: 1.5rem; margin: 0.6rem 0; }
 .answer .questions li { gap: 0.4rem; }
 .answer .questions label:first-child { font-weight: 600; }
+.noted { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; display: grid; gap: 0.7rem; }
+.noted dl { display: grid; gap: 0.4rem; }
+.noted dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 0.2rem 0.8rem; }
+.noted dt { color: var(--mute); }
+.noted dd { overflow-wrap: anywhere; }
+.noted label { font-weight: 600; }
 .answer .paper { display: grid; gap: 0.8rem; }
 .answer textarea:disabled { background: #eef1f4; }
 .reply { border-top: 1px solid var(--line); padding-top: 1.1rem; display: grid; gap: 0.6rem; }
@@ -139,6 +151,9 @@ summary { cursor: pointer; font-weight: 600; color: var(--green); min-height: 32
 .foot { max-width: 1240px; margin: 1.5rem auto 0; padding: 1rem 1rem 2rem; color: var(--mute); font-size: 0.9rem; }
 
 @media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .idea { display: none; }
+  .noted dl div { grid-template-columns: 1fr; gap: 0; }
   .review, .outputs { grid-template-columns: minmax(0, 1fr); }
   .review .paper { position: static; max-height: none; }
   .bar { position: static; }

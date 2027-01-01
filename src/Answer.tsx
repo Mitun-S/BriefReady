@@ -6,6 +6,7 @@ import { type Asked, replyText } from "./lib/link.ts";
 export function Answer({ asked }: { asked: Asked | null }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [wrong, setWrong] = useState("");
   const [said, setSaid] = useState("");
   if (!asked) {
     return (
@@ -13,8 +14,8 @@ export function Answer({ asked }: { asked: Asked | null }) {
         <p>Part of it is missing or changed. Please ask the person who sent it for a new link, or answer them in a normal message.</p></main>
     );
   }
-  const text = replyText(asked, answers, open);
-  const done = text ? text.split("\n").length : 0;
+  const text = replyText(asked, answers, open, wrong);
+  const done = asked.questions.filter((q) => open[q.field] || answers[q.field]?.trim()).length;
   const total = asked.questions.length;
   const send = async () => setSaid((await copy(text)) ? "Copied. Now paste it into your chat or email and send it." : "Copying is blocked in this browser. Please select the text above by hand.");
 
@@ -33,6 +34,14 @@ export function Answer({ asked }: { asked: Asked | null }) {
           </li>
         ))}
       </ol>
+      {asked.facts.length > 0 && (
+        <section aria-labelledby="noted" className="noted">
+          <h2 id="noted">What we understood so far</h2>
+          <dl>{asked.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
+          <label htmlFor="wrong">Is anything wrong here? Please correct it.</label>
+          <textarea id="wrong" rows={2} maxLength={600} value={wrong} onChange={(e) => { setSaid(""); setWrong(e.target.value); }} />
+        </section>
+      )}
       <section className="paper" aria-label="Your reply">
         <div className="row spread"><h2>Your reply</h2><p className="mute">{done} of {total} answered</p></div>
         {text ? <p className="sheet">{text}</p> : <p className="mute">It appears here as you type.</p>}

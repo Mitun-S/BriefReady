@@ -141,14 +141,17 @@ const tests = {
     const link = await copied(p, "Copy answer link");
     const client = await page({ width: 360, height: 740 }, link);  // a fresh browser that never saw the start page
     await client.waitForSelector(".answer");
-    assert.equal(await client.locator(".answer textarea").count(), 5);
+    assert.equal(await client.locator(".answer .questions textarea").count(), 5);
     assert.ok(await fits(client), "client page fits");
     assert.ok(await client.isDisabled("text=Copy my reply"));
     await client.fill("#a-budget", "We can spend ₹25,000.");
     await client.check(".questions li:nth-child(2) input");
     await client.screenshot({ path: `${shots}/client.png`, fullPage: true });
+    assert.match(await client.textContent(".noted"), /PagesHome, Menu and Contact pages/);
+    assert.ok(!/20,000|modern/i.test(await client.textContent(".noted")), "only confirmed points are listed");
+    await client.fill("#wrong", "We have no menu yet");
     const reply = await copied(client, "Copy my reply");
-    assert.equal(reply, "Budget: We can spend ₹25,000.\nDeadline: not decided yet");
+    assert.equal(reply, "Budget: We can spend ₹25,000.\nDeadline: not decided yet\nCorrection: We have no menu yet");
     assert.ok(p.calls.some((u) => u.endsWith("/api/health")), "the counter sees calls on the normal page");
     assert.deepEqual(client.calls.filter((u) => u.includes("/api/")), [], "the client page calls no server route");
     assert.ok(client.calls.every((u) => !new URL(u).pathname.includes("answer") && !u.split("#")[0].includes(link.split("=")[1])), "the questions are not in any request");
@@ -157,6 +160,7 @@ const tests = {
     await p.check(".reply .consent input");
     await p.click("text=Check the reply");
     await p.waitForSelector(".changes");
+    assert.match(await p.textContent(".reply .note"), /sent a correction: “We have no menu yet”/);
     assert.equal(await p.textContent("#d-budget .tag"), "Confirmed");
     assert.equal(await p.textContent("#d-deadline .tag"), "Unclear");
     assert.match(await p.textContent(".changes"), /Budget: Unclear: “Our last site cost 20,000” → ₹25,000/);
@@ -165,6 +169,39 @@ const tests = {
     await client.goto("about:blank");
     await client.goto(link.slice(0, -20));
     await client.waitForSelector("text=This link is not complete");
+    return p;
+  },
+  async "a WhatsApp chat: only the client's lines are sent"() {
+    const p = await page();
+    let sent = "";
+    p.on("request", (r) => { if (r.url().endsWith("/api/review")) sent = r.postData(); });
+    await p.click("text=WhatsApp chat");
+    assert.ok(await p.isDisabled("text=Preview what will be sent"), "the client must be chosen first");
+    await p.check(".who label:has-text('Ravi') input");
+    await p.click("text=Preview what will be sent");
+    const shown = await p.textContent("blockquote");
+    assert.match(shown, /bike rental shop[^]*₹15,000 max/);
+    assert.doesNotMatch(shown, /25,000|2026|Ravi|Me:/);
+    await p.screenshot({ path: `${shots}/chat.png` });
+    await p.check(".consent input");
+    await p.click("text=Check this request");
+    await p.waitForSelector(".decision");
+    assert.doesNotMatch(sent, /25,000|28\/12|Ravi/);
+    return p;
+  },
+  async "a refresh asks first, and text that is no project can still be checked"() {
+    const p = await page();
+    const asked = [];
+    p.on("dialog", (d) => asked.push(d.type()));
+    await check(p, BAKERY);
+    await p.waitForSelector(".decision");
+    await p.reload();
+    assert.deepEqual(asked, ["beforeunload"]);
+    await check(p, "What is the capital of France please");
+    await p.click("text=App, video or other");
+    await p.waitForSelector(".decision");
+    assert.match(await p.textContent(".decisions"), /12 decisions[^]*Platform or format/);
+    assert.equal(await p.textContent(".verdict h2"), "Not ready to quote yet");
     return p;
   },
   async "AI trouble, unrelated text and short text"() {

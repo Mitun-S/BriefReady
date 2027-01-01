@@ -251,3 +251,12 @@ def test_an_app_gets_its_own_twelve_decisions():
     r = review(ReviewRequest(entries=["I need a mobile app for food delivery. It must work on Android and iPhone."], consent=True),
                FakeAI([raw("format", "Android and iPhone", "S2", "It must work on Android and iPhone")], kind="project", title="food delivery app"))
     assert r["kind"] == "project" and len(r["statuses"]) == 12 and r["statuses"]["format"] == "confirmed"
+
+
+def test_a_correction_from_the_client_opens_the_point_again():
+    first = run(BAKERY, BAKERY_CLAIMS)
+    assert first["statuses"]["pages"] == "confirmed"
+    r = review(ReviewRequest(entries=first["entries"] + ["Correction: No Menu page."], kind="website", previous=first["claims"], consent=True),
+               FakeAI([raw("pages", "Menu", "S6", "No Menu page", "Menu page", "exclude")]))
+    assert r["statuses"]["pages"] == "unclear"
+    assert sorted(c["scope"] for c in r["claims"] if "conflict" in c["reasons"]) == ["exclude", "include"]
