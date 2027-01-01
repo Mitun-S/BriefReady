@@ -44,3 +44,24 @@ FRESH = [
     case("design", "Logo for a new juice shop please. Something fresh and unique. My brother paid 3,000 for his logo. We might also need a menu card.", "", "style budget items", ["unique"]),
     case("other", "Please share the notes for tomorrow's maths class. I missed the last two sessions."),
 ]
+
+# Written on 2 January, before the first run with these kinds of text: other projects, chats, lists with headings, Hindi and English.
+# For a chat, this is the text after the browser has removed names, times and the freelancer's lines.
+WIDER = [
+    case("project", "We want an Android app for our gym members. They should be able to book a class and see the timetable. Budget is ₹1,20,000. Launch by 15 April 2027.", "items features format audience budget deadline"),
+    case("project", "Need a 2 minute promo video for our cafe. We will send the footage. It should feel energetic. Must be ready by 20 January for Instagram.", "items content deadline format", "style", ["energetic"]),
+    case("project", "Looking for someone to write ten blog articles about home gardening, 800 words each. Our last writer charged ₹500 per article. Please send Word files.", "items format", "budget"),
+    case("project", "Can you take photos of our new restaurant? Maybe 30 pictures. We need them soon for Zomato.", "", "items format deadline", ["soon"]),
+    case("project", "I need an Excel sheet that tracks stock for my medical shop. It must warn me when a medicine is about to expire. My budget is 5000.", "items features format", "budget"),
+    case("project", "We need a mobile app like Uber for our town. Something simple. Timeline is flexible.", "items", "style features deadline", ["simple"]),
+    case("project", "Translate our product manual from English to Tamil. It is 40 pages. I have the Word file ready. Two rounds of corrections. We can pay ₹12,000.", "items content acceptance budget"),
+    case("website", "Hi bro, need a website for my bike rental shop\nYes, online payment venum. And a booking page\nMy budget is ₹15,000 max. Blog baad mein dekhenge\nok, fine", "pages budget", "features"),
+    case("website", "We are a small travel company and want to redo our website.\n\nRequirements:\n1. Home, Tours, Gallery and Contact pages\n2. Enquiry form\n3. Google map\n\nNot needed:\n- online payment\n- blog\n\nTimeline: 6 weeks from advance payment\nBudget: INR 45,000 - 55,000", "pages features deadline budget"),
+    case("website", "New website for our NGO.\n\nMust have:\n- donation button\n- photo gallery\n\nNice to have:\n- Hindi version\n- live chat\n\nWe already have the domain.", "hosting", "features"),
+    case("website", "Bhaiya meri dukaan ke liye website chahiye, jaldi. Home aur Contact page chahiye. Online payment nahi chahiye. Budget 20,000 rupaye tak.", "pages features budget", "deadline", ["jaldi"]),
+    case("website", "Pichli website 30,000 rupaye mein bani thi, bekaar thi. Is baar booking form chahiye. Design accha hona chahiye. 20 February tak chahiye.", "features deadline", "budget style", ["accha"]),
+    case("design", "Hamare restaurant ke liye logo chahiye. Laal aur sunehra rang. PNG file dena. Shayad menu card bhi.", "style filetype", "items"),
+    case("design", "Poster for blood donation camp\n\nDetails:\n- A3 size\n- for printing\n- 50 copies\n\nDeadline: 10 days after approval of the design\nBudget: 1,500/-", "items size usage deadline budget"),
+    case("other", "How do I install WhatsApp on my new laptop?"),
+    case("other", "We are hiring a full-time video editor in Pune. Salary ₹30,000 a month, two years of experience."),
+]

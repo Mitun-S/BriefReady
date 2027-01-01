@@ -1,6 +1,6 @@
 """Run the made-up requests through the real AI. Needs GEMINI_API_KEY in the environment or in .env.local.
 
-python evaluation/run_live.py practice|fresh [model]     Results go to evaluation/results-live-<set>-<model>.json
+python evaluation/run_live.py practice|fresh|wider [model]     Results go to evaluation/results-live-<set>-<model>.json
 Calls are spaced out, because the free plan counts them by the minute. A call that still fails is counted as failed.
 """
 import json
@@ -25,11 +25,11 @@ from briefready.gemini import MODELS, Gemini
 from briefready.pipeline import review
 from briefready.schema import ReviewRequest
 from briefready.text import locate, utf16
-from evaluation.cases import CASES, FRESH
+from evaluation.cases import CASES, FRESH, WIDER
 
 which = sys.argv[1] if len(sys.argv) > 1 else "practice"
 model = sys.argv[2] if len(sys.argv) > 2 else MODELS[0]
-CASES = {"practice": CASES, "fresh": FRESH}[which]
+CASES = {"practice": CASES, "fresh": FRESH, "wider": WIDER}[which]
 GAP, gate, last = 4.2, threading.Lock(), [0.0]
 
 
@@ -57,7 +57,7 @@ def one(case):
 
 
 def measure(case, r):
-    row = {"text": case["text"][:60], "ms": r.get("ms"), "tries": r["tries"], "failed": bool(r.get("ai_error")) or not r.get("second_check", True)}
+    row = {"text": case["text"][:60], "kind": r.get("kind"), "ms": r.get("ms"), "tries": r["tries"], "failed": bool(r.get("ai_error")) or not r.get("second_check", True)}
     if case["kind"] == "other" or r["outcome"] != "reviewed":
         row["stopped_rightly"] = (case["kind"] == "other") == (r["outcome"] == "unsupported")
         return row
