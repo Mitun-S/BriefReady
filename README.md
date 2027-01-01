@@ -1,7 +1,7 @@
 <h1 align="center">BriefReady</h1>
 <p align="center"><b>Which parts of a client request are safe to put in a quote?</b><br>
 Paste the message. See what is confirmed, unclear and missing, with the client's own words as proof. Copy five questions to send back.</p>
-<p align="center"><!--LIVE--><a href="BriefReady_Slides.pdf">Slides (PDF)</a> · <a href="#what-the-tests-show">Tests</a> · <a href="#run-it-yourself">Run it yourself</a></p>
+<p align="center"><a href="https://briefready-nine-pearl.vercel.app">Open the live app</a> · <a href="BriefReady_Slides.pdf">Slides (PDF)</a> · <a href="#what-the-tests-show">Tests</a> · <a href="#run-it-yourself">Run it yourself</a></p>
 
 ![The review page: the bakery's message on the left, twelve decisions on the right, and the old price marked as Unclear](docs/img/review.png)
 
@@ -91,7 +91,7 @@ We fixed two rules after the first run ([results then](evaluation/results-layers
 
 We used the practice requests to improve the rules and the AI instructions. The fresh ones were never used for changes. Requests without an AI answer are left out of the other rows. On the practice requests the backup model, Gemini 3.1 Flash-Lite, wrongly confirmed 2 of 204 (1.0%). Gemini 3.8 Flash was our first backup, but on the free plan all 20 requests failed. An AI assistant wrote all [requests and labels](evaluation/cases.py).
 
-**Automatic tests:** 83 for the checks and the server, 15 for the page's logic, 6 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
+**Automatic tests:** 84 for the checks and the server, 15 for the page's logic, 6 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
 
 ## What is not done
 

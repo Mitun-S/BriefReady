@@ -90,7 +90,7 @@ VERIFY_SCHEMA = {
 
 
 class Gemini:
-    def __init__(self, models: list[str] | None = None, client: httpx.Client | None = None, seconds: float = 45):
+    def __init__(self, models: list[str] | None = None, client: httpx.Client | None = None, seconds: float = 30):
         self.key = os.getenv("GEMINI_API_KEY", "").strip()
         self.models = models or MODELS
         self.client = client or httpx.Client()
@@ -115,7 +115,7 @@ class Gemini:
                 break
             began = time.monotonic()
             try:
-                answer = self.client.post(URL.format(model), json=body, headers={"x-goog-api-key": self.key}, timeout=min(15, left))
+                answer = self.client.post(URL.format(model), json=body, headers={"x-goog-api-key": self.key}, timeout=min(10, left))
             except httpx.HTTPError as error:
                 self.tries.append(f"{model} {type(error).__name__} {time.monotonic() - began:.1f}s")
                 problem = "down"

@@ -215,3 +215,19 @@ def test_a_correction_shows_both_dates_even_if_the_ai_lists_only_the_new_one():
     r = run(m, [raw("deadline", "20 February", "S2", "we need it by 20 February")], verdict=lambda i: "no" if "5 March" in i["statement"] else "yes")
     assert r["statuses"]["deadline"] == "unclear"
     assert sorted(c["value"] for c in r["claims"]) == ["by 20 February", "by 5 March"]
+
+
+def test_a_stalled_model_hands_over_within_ten_seconds(monkeypatch):
+    import httpx
+    from briefready.gemini import Gemini
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    waits = []
+
+    def answer(request):
+        waits.append(request.extensions["timeout"]["read"])
+        if len(waits) == 1:
+            raise httpx.ReadTimeout("stalled")
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+    ai = Gemini(models=["first", "second"], client=httpx.Client(transport=httpx.MockTransport(answer)))
+    ai.extract({})
+    assert ai.used == "second" and max(waits) <= 10 and len(ai.tries) == 2
