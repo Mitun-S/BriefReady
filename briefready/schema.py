@@ -42,6 +42,7 @@ class Claim(Strict):
     start: int = Field(ge=0)
     end: int = Field(ge=0)
     quote: str = Field(max_length=900)
+    said: str = Field("", max_length=300)  # the AI's own words before our checks. Empty if a word rule found it
 
 
 class Asked(Strict):

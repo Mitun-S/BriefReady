@@ -220,3 +220,36 @@ export function historyToText(p: Project): string {
   const rows = (p.history ?? []).map((h) => `Reply ${h.reply}, ${h.date}. ${h.label}: ${h.before} → ${h.after}${h.quote ? `\n   Client: “${h.quote}”` : ""}`);
   return rows.length ? [`WHAT CHANGED: ${p.title}`, "", ...rows].join("\n") : "";
 }
+
+export interface Verdict {
+  ready: boolean;
+  /** Decisions that block the start and have no settled part yet. */
+  blocking: Field[];
+  /** Everything else that is still open. */
+  smaller: number;
+}
+
+/** Can the freelancer name a price now? A basic check confirms nothing, so it is never ready. */
+export function verdict(p: Project, mode: "ai" | "basic"): Verdict {
+  const open = fieldsOf(p).filter((f) => ["unclear", "missing"].includes(statusOf(p, f.id)));
+  const blocking = open.filter((f) => f.blocks > 0 && !live(p, f.id).some((c) => c.status === "confirmed"));
+  return { ready: mode === "ai" && !blocking.length, blocking, smaller: open.length - blocking.length };
+}
+
+export interface Stopped {
+  field: Field;
+  /** What a brief would say if every quote were trusted. */
+  trusted: string;
+  ours: string;
+  why: string;
+}
+
+/** What the AI picked up and our checks did not let into the brief as a fact. */
+export function stopped(p: Project): Stopped[] {
+  return briefLines(p).flatMap((l) => {
+    const held = live(p, l.field.id).filter((c) => c.status === "unclear" && c.said && !c.reasons.includes("lowered"));
+    if (!held.length || l.status === "added") return [];
+    const why = unique(held.flatMap((c) => (c.note ? [c.note] : c.reasons.map((r) => p.reasonTexts[r]).filter(Boolean))));
+    return [{ field: l.field, trusted: unique(held.map((c) => (c.scope === "exclude" ? `no ${c.said}` : capital(c.said!)))).join(", "), ours: l.text, why: why[0] ?? "" }];
+  });
+}

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Health, Run } from "./App.tsx";
 import { Consent, Waiting } from "./Ask.tsx";
 import { sendReview, withReply } from "./lib/api.ts";
-import { briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, fieldsOf, historyToText, live, nameOf, questions, questionsToText, statusOf, TBC, TOP } from "./lib/brief.ts";
+import { briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, fieldsOf, historyToText, live, nameOf, questions, questionsToText, statusOf, stopped, TBC, TOP, verdict } from "./lib/brief.ts";
 import { copy } from "./lib/copy.ts";
 import { answerLink } from "./lib/link.ts";
 import { mask } from "./lib/mask.ts";
@@ -138,10 +138,12 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
       <p className={`toast${said ? " show" : ""}`} role="status">{said}</p>
 
       <main className="work">
-        {run.saved && <p className="note"><b>Saved example.</b> The bakery is made up, and no AI ran just now. Everything on this page works, so try it.</p>}
+        {run.saved && <p className="note"><b>Saved example.</b> This request is made up, and no AI ran just now. Everything on this page works, so try it.</p>}
         {run.mode === "basic" && <p className="alert"><b>Basic check.</b> {AI_TROUBLE[run.ai_error] ?? ""} This is a word search. It can miss things, and it confirms nothing. Please read each point yourself.</p>}
         {run.mode === "ai" && !run.second_check && <p className="alert"><b>The second check did not run,</b> so nothing is confirmed. Please read each point yourself, or try again later.</p>}
         {run.instructions_found && <p className="alert">The message contains orders to an AI tool. We read them as text only, and nothing in that sentence can be confirmed.</p>}
+
+        <Verdict project={project} run={run} onPick={pick} />
 
         <section className="review" aria-label="Review">
           <div className="paper">
@@ -237,6 +239,29 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
         </section>
       </main>
     </>
+  );
+}
+
+function Verdict({ project, run, onPick }: { project: Project; run: Run; onPick: (field: string) => void }) {
+  const v = verdict(project, run.mode);
+  const held = stopped(project);
+  return (
+    <section className={`verdict${v.ready ? " ready" : ""}`} aria-label="Can you quote now?">
+      <h2>{v.ready ? "Ready to quote" : "Not ready to quote yet"}</h2>
+      {v.blocking.length > 0
+        ? <p>{v.blocking.length === 1 ? "One answer still blocks" : `${v.blocking.length} answers still block`} the start: {v.blocking.map((f, i) => <span key={f.id}>{i > 0 && (i === v.blocking.length - 1 ? " and " : ", ")}<button type="button" className="link" onClick={() => onPick(f.id)}>{f.label.toLowerCase()}</button></span>)}.</p>
+        : <p>{v.ready ? "Everything that blocks the start is settled." : "A basic check confirms nothing, so please read each point yourself."}{v.smaller > 0 && ` ${v.smaller} smaller point${v.smaller > 1 ? "s are" : " is"} open. Ask, or write them into the quote as open.`}</p>}
+      {held.length > 0 && (
+        <details open={run.saved}>
+          <summary>{held.length === 1 ? "1 point looks like a fact, but is not" : `${held.length} points look like facts, but are not`}</summary>
+          <table>
+            <thead><tr><th scope="col">Decision</th><th scope="col">If every quote were trusted</th><th scope="col">BriefReady writes</th><th scope="col">Why</th></tr></thead>
+            <tbody>{held.map((h) => <tr key={h.field.id}><th scope="row">{h.field.label}</th><td data-head="If every quote were trusted"><s>{h.trusted}</s></td><td data-head="BriefReady writes"><b>{h.ours}</b></td><td data-head="Why">{h.why}</td></tr>)}</tbody>
+          </table>
+          <p className="mute small">The second column is what the AI picked up before our checks. We ask it to list doubtful words too. The checks then decide.</p>
+        </details>
+      )}
+    </section>
   );
 }
 

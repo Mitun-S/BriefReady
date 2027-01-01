@@ -34,6 +34,10 @@ q { quotes: "“" "”"; overflow-wrap: anywhere; }
 .hero h1 { margin: 2.2rem 0 0.9rem; }
 .lead { color: var(--mint); font-size: 1.15rem; max-width: 56ch; }
 .ghost { margin-top: 1.2rem; background: none; color: #fff; border-color: #8fa5ba; }
+.examples { margin-top: 1.2rem; }
+.examples .ghost { margin-top: 0; }
+.examples .link { color: var(--mint); }
+.examples .link:hover:not(:disabled) { color: #fff; }
 .ghost:hover:not(:disabled) { background: #1d3b5b; }
 .paste { max-width: 1080px; width: calc(100% - 2rem); margin: -4.5rem auto 0; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: clamp(1rem, 3vw, 2rem); }
 .paste form, .paste section { display: grid; gap: 0.9rem; justify-items: start; }
@@ -68,6 +72,15 @@ em.tag { font-size: 0.76rem; margin-left: 0.4rem; padding: 0.05rem 0.45rem; }
 .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 0.7rem 1.2rem; border-radius: 10px; border: 1px solid var(--mint); opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 3; max-width: calc(100vw - 2rem); }
 .toast.show { opacity: 1; }
 .work { max-width: 1240px; margin: 0 auto; padding: 1.2rem 1rem; }
+.verdict { border: 2px solid #e3b341; border-left-width: 10px; border-radius: 12px; padding: 1rem 1.3rem; margin-bottom: 1.5rem; display: grid; gap: 0.5rem; }
+.verdict { grid-template-columns: minmax(0, 1fr); }
+.verdict.ready { border-color: var(--green); }
+.verdict h2 { font-size: 1.5rem; }
+.verdict .link { min-height: 0; padding: 0; font-size: inherit; }
+.verdict table { border-collapse: collapse; width: 100%; margin: 0.4rem 0; }
+.verdict th, .verdict td { text-align: left; vertical-align: top; padding: 0.45rem 0.9rem 0.45rem 0; border-bottom: 1px solid var(--line); }
+.verdict thead th { font-size: 0.88rem; color: var(--mute); }
+.verdict s { color: var(--badink); }
 .review, .outputs { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 1.5rem; margin-bottom: 2rem; align-items: start; }
 .outputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .paper { background: var(--cream); border-radius: 12px; padding: 1.2rem 1.4rem; }
@@ -127,6 +140,10 @@ summary { cursor: pointer; font-weight: 600; color: var(--green); min-height: 32
   .review, .outputs { grid-template-columns: minmax(0, 1fr); }
   .review .paper { position: static; max-height: none; }
   .bar { position: static; }
+  .verdict thead { display: none; }
+  .verdict tr, .verdict th, .verdict td { display: block; border: 0; padding: 0; }
+  .verdict tr { border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+  .verdict td::before { content: attr(data-head) ": "; color: var(--mute); font-size: 0.88rem; }
   .copies { width: 100%; }
   .copies button { flex: 1 1 auto; padding: 0.45rem 0.5rem; }
   .brief > div { grid-template-columns: 1fr auto; }

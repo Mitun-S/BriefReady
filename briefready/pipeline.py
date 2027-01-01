@@ -48,11 +48,11 @@ def _deliverable(raw: RawClaim, field: str, value: str, quote: str) -> str:
     return name if name and grounded(name, quote) else value
 
 
-def check(raws: list[dict], sentences: list[Sentence], texts: list[str], kind: str, first_id: int) -> tuple[list[Claim], int]:
+def check(raws: list[dict], sentences: list[Sentence], texts: list[str], kind: str, first_id: int, from_ai: int = 0) -> tuple[list[Claim], int]:
     """Steps 1 and 2: is the quote real, and is there a word that puts it in doubt?"""
     by_id = {s.id: s for s in sentences}
     claims, dropped, seen = [], 0, set()
-    for item in raws:
+    for number, item in enumerate(raws):
         try:
             raw = RawClaim.model_validate(item)
         except ValidationError:
@@ -83,7 +83,8 @@ def check(raws: list[dict], sentences: list[Sentence], texts: list[str], kind: s
         claims.append(Claim(
             id=f"C{first_id + len(claims)}", field=raw.field, value=value, deliverable=deliverable, scope=raw.scope,
             status="unclear", reasons=reasons, entry=s.entry, sentence_id=s.id,
-            start=utf16(text, s.start + start), end=utf16(text, s.start + end), quote=quote))
+            start=utf16(text, s.start + start), end=utf16(text, s.start + end), quote=quote,
+            said=(raw.deliverable or raw.value).strip()[:300] if number < from_ai else ""))
     return claims, dropped
 
 
@@ -226,10 +227,12 @@ def review(request: ReviewRequest, ai=None) -> dict:
         return {"outcome": "unsupported", "guess": None, "ai_error": ai_error}
 
     mode = "ai" if raws is not None else "basic"
+    from_ai = 0
     if raws is None:
         raws = basic.search(new, kind)
     else:
         raws = raws[:80]
+        from_ai = len(raws)
         known = [r for r in raws if isinstance(r, dict) and r.get("field") and r.get("sentence_id")]
         taken = {r["field"] for r in known} | {c.field for c in request.previous}
         raws = raws + basic.vague_claims(new, taken) + basic.other_values(new, known)
@@ -243,7 +246,7 @@ def review(request: ReviewRequest, ai=None) -> dict:
                 if inside and inside == c.quote:
                     earlier.append(c)
     first_id = 1 + max((int(c.id[1:]) for c in earlier if c.id[1:].isdigit()), default=0)
-    claims, dropped = check(raws, new, texts, kind, first_id)
+    claims, dropped = check(raws, new, texts, kind, first_id, from_ai)
 
     checked = False
     if mode == "ai":

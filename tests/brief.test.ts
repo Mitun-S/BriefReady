@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { toProject, withReply } from "../src/lib/api.ts";
-import { ask, briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, historyToText, KINDS, questions, questionsToText, score, statusOf } from "../src/lib/brief.ts";
+import { ask, briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, historyToText, KINDS, questions, questionsToText, score, statusOf, stopped, verdict } from "../src/lib/brief.ts";
 import { answerLink, readLink, replyText, START } from "../src/lib/link.ts";
 import { countHidden, mask } from "../src/lib/mask.ts";
 import type { Claim, Project, Review } from "../src/lib/types.ts";
@@ -144,4 +144,23 @@ test("the change record lists only what the reply changed", () => {
   assert.deepEqual(made, [{ reply: 1, date: "1 January 2027", field: "budget", label: "Budget", before: "Unclear: “Our last site cost 20,000”", after: "₹25,000", quote: "₹25,000" }]);
   assert.match(historyToText({ ...after, history: made }), /Reply 1, 1 January 2027\. Budget: Unclear.*→ ₹25,000\n {3}Client: “₹25,000”/);
   assert.equal(historyToText(before), "");
+});
+
+test("the verdict names what blocks the start", () => {
+  const p = bakery();
+  assert.deepEqual([verdict(p, "ai").ready, verdict(p, "ai").blocking.map((f) => f.id), verdict(p, "ai").smaller], [false, ["goal", "deadline", "budget"], 6]);
+  const typed = { ...p, added: { goal: "orders", deadline: "10 January", budget: "₹25,000" } };
+  assert.deepEqual([verdict(typed, "ai").ready, verdict(typed, "ai").smaller], [true, 6]);
+  assert.equal(verdict(typed, "basic").ready, false);
+  const partly = { ...typed, claims: [...p.claims, claim({ id: "C91", field: "features", status: "unclear", reasons: ["later"], quote: "maybe a blog" })] };
+  assert.equal(verdict(partly, "ai").ready, true);
+  assert.equal(statusOf(partly, "features"), "unclear");
+});
+
+test("the comparison shows the AI's own words, and only where our checks said no", () => {
+  const p = bakery();
+  assert.deepEqual(stopped(p).map((s) => [s.field.id, s.trusted, s.ours]), [["style", "Modern", "To be confirmed"], ["deadline", "Before the Pongal sale", "To be confirmed"], ["budget", "20,000", "To be confirmed"]]);
+  assert.ok(stopped(p).every((s) => s.why));
+  assert.deepEqual(stopped({ ...p, claims: p.claims.map((c) => ({ ...c, said: "" })) }), []);
+  assert.equal(stopped({ ...p, added: { budget: "₹25,000" } }).length, 2);
 });

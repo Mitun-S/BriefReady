@@ -15,6 +15,8 @@ export interface Claim {
   start: number;
   end: number;
   quote: string;
+  /** The AI's own words before our checks. Empty if a word rule found the claim. Missing in older drafts. */
+  said?: string;
 }
 
 export interface Field {

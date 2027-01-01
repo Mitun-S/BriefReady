@@ -3,7 +3,11 @@ import { Ask } from "./Ask.tsx";
 import { Workspace } from "./Workspace.tsx";
 import { sendReview, toProject } from "./lib/api.ts";
 import type { Kind, Project, Review } from "./lib/types.ts";
+import poster from "./example-poster.json";
+import tamil from "./example-tamil.json";
 import saved from "./example.json";
+
+const EXAMPLES = { bakery: saved, tamil, poster } as unknown as Record<"bakery" | "tamil" | "poster", Review>;
 
 const DRAFT = "briefready-draft";
 export type Run = Pick<Review, "mode" | "ai_error" | "second_check" | "dropped" | "instructions_found" | "model" | "ms"> & { saved?: boolean };
@@ -80,7 +84,7 @@ export function App() {
       {project && run ? (
         <Workspace project={project} setProject={setProject} run={run} setRun={setRun} keep={keep} setKeep={setKeep} onNew={leave} health={health} problemText={problemText} />
       ) : (
-        <Ask text={text} setText={setText} busy={busy} problem={problem} health={health} onStart={start} onExample={() => open(saved as Review, true)} />
+        <Ask text={text} setText={setText} busy={busy} problem={problem} health={health} onStart={start} onExample={(name) => open(EXAMPLES[name], true)} />
       )}
       <footer className="foot">
         <p>BriefReady never contacts a client and never sets a price. Check everything before you send it.</p>

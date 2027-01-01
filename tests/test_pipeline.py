@@ -231,3 +231,9 @@ def test_a_stalled_model_hands_over_within_ten_seconds(monkeypatch):
     ai = Gemini(models=["first", "second"], client=httpx.Client(transport=httpx.MockTransport(answer)))
     ai.extract({})
     assert ai.used == "second" and max(waits) <= 10 and len(ai.tries) == 2
+
+
+def test_the_ais_own_words_are_kept_apart_from_what_the_rules_add():
+    r = run("We need a modern website. Our last site cost 20,000.", [raw("budget", "20,000", "S2", "Our last site cost 20,000")])
+    said = {c["field"]: c["said"] for c in r["claims"]}
+    assert said == {"budget": "20,000", "style": ""}  # a word rule found "modern", not the AI

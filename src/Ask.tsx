@@ -33,7 +33,7 @@ interface Props {
   problem: { text: string; guess?: Kind | null } | null;
   health: Health;
   onStart: (text: string, mode: "ai" | "basic", kind?: Kind) => void;
-  onExample: () => void;
+  onExample: (name: "bakery" | "tamil" | "poster") => void;
 }
 
 export function Ask({ text, setText, busy, problem, health, onStart, onExample }: Props) {
@@ -51,7 +51,9 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
         <p className="brand">BriefReady</p>
         <h1>Which parts of a client request are safe to put in a quote?</h1>
         <p className="lead">Paste the message. See what the client really confirmed, what is unclear and what nobody has decided. Then copy five questions to send back.</p>
-        <button type="button" className="ghost" onClick={onExample}>See a finished example</button>
+        <p className="row examples"><button type="button" className="ghost" onClick={() => onExample("bakery")}>See a finished example</button>
+          <button type="button" className="link" onClick={() => onExample("tamil")}>Finished, in Tamil and English</button>
+          <button type="button" className="link" onClick={() => onExample("poster")}>Finished, for a poster</button></p>
       </header>
       <main className="paste">
         {problem && (

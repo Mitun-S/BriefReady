@@ -79,6 +79,31 @@ const tests = {
     assert.equal(await p.getAttribute("#d-style .head", "aria-expanded"), "true");
     return p;
   },
+  async "the verdict and the three saved examples need no AI call"() {
+    const p = await page();
+    const calls = [];
+    p.on("request", (r) => r.url().includes("/api/review") && calls.push(r.url()));
+    for (const [button, blocked, stop] of [["See a finished example", "goal, deadline and budget", "20,000"], ["Finished, in Tamil and English", "goal, deadline and budget", "15,000"], ["Finished, for a poster", "goal, size, print or screen and deadline", "12 February"]]) {
+      await p.click(`text=${button}`);
+      assert.equal(await p.textContent(".verdict h2"), "Not ready to quote yet");
+      assert.ok((await p.textContent(".verdict p")).includes(blocked), await p.textContent(".verdict p"));
+      assert.ok((await p.textContent(".verdict table")).includes(stop));
+      assert.ok(!(await copied(p, "Copy brief")).includes(stop));
+      await p.click("text=New request");
+    }
+    assert.deepEqual(calls, []);
+    await p.click("text=See a finished example");
+    for (const [f, t] of [["goal", "More orders"], ["deadline", "10 January"], ["budget", "₹25,000"]]) {
+      await p.click(`.verdict .link >> text=${f}`);
+      await p.fill(`#own-${f}`, t);
+      await p.click(`#d-${f} >> text=Save`);
+    }
+    assert.equal(await p.textContent(".verdict h2"), "Ready to quote");
+    await p.setViewportSize({ width: 360, height: 740 });
+    assert.ok(await fits(p), "the verdict fits on a phone");
+    await p.locator(".verdict").screenshot({ path: `${shots}/verdict-phone.png` });
+    return p;
+  },
   async "typed answers are marked and close the question"() {
     const p = await page();
     await p.click("text=See a finished example");
