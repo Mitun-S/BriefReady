@@ -1,0 +1,38 @@
+{
+  "website": {
+    "label": "Website",
+    "noun": "site",
+    "fields": [
+      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "what the site must achieve for the client, such as more orders or enquiries"},
+      {"id": "audience", "group": "Purpose", "label": "Audience", "blocks": 0, "price": 0, "depends": 1, "means": "who will visit or use the site"},
+      {"id": "pages", "group": "Scope", "label": "Pages", "blocks": 3, "price": 2, "depends": 0, "means": "page names or the number of pages"},
+      {"id": "features", "group": "Scope", "label": "Features", "blocks": 3, "price": 2, "depends": 1, "means": "something the site must do, such as a form, shop, search, booking or login"},
+      {"id": "content", "group": "Scope", "label": "Photos and text", "blocks": 0, "price": 2, "depends": 0, "means": "who supplies the photos, text or logo, or that they are ready"},
+      {"id": "style", "group": "Scope", "label": "Visual style", "blocks": 0, "price": 2, "depends": 1, "means": "how the site should look"},
+      {"id": "deadline", "group": "Constraints", "label": "Deadline", "blocks": 3, "price": 2, "depends": 0, "means": "when the work must be ready or go live"},
+      {"id": "budget", "group": "Constraints", "label": "Budget", "blocks": 3, "price": 2, "depends": 1, "means": "what the client can spend on this project"},
+      {"id": "hosting", "group": "Constraints", "label": "Domain and hosting", "blocks": 0, "price": 2, "depends": 0, "means": "who owns or pays for the web address and the hosting"},
+      {"id": "acceptance", "group": "Sign-off", "label": "Acceptance criteria", "blocks": 0, "price": 2, "depends": 1, "means": "how both sides will check that the work is finished"},
+      {"id": "approver", "group": "Sign-off", "label": "Approver", "blocks": 0, "price": 0, "depends": 1, "means": "the person who gives the final yes"},
+      {"id": "support", "group": "Sign-off", "label": "Post-launch changes", "blocks": 0, "price": 2, "depends": 0, "means": "who makes changes after launch and for how long"}
+    ]
+  },
+  "design": {
+    "label": "Logo or poster",
+    "noun": "design",
+    "fields": [
+      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "what the design must achieve, such as bringing people to an event"},
+      {"id": "audience", "group": "Purpose", "label": "Audience", "blocks": 0, "price": 0, "depends": 1, "means": "who will see the design"},
+      {"id": "items", "group": "Scope", "label": "Items to design", "blocks": 3, "price": 2, "depends": 1, "means": "which pieces are needed and how many, such as one logo and two posters"},
+      {"id": "size", "group": "Scope", "label": "Size", "blocks": 3, "price": 2, "depends": 0, "means": "dimensions or paper size, such as A3 or 1080 by 1080 pixels"},
+      {"id": "usage", "group": "Scope", "label": "Print or screen", "blocks": 3, "price": 0, "depends": 1, "means": "where the design will be used, in print or on a screen"},
+      {"id": "content", "group": "Scope", "label": "Wording and images", "blocks": 0, "price": 2, "depends": 0, "means": "the exact words, and who supplies text, photos or an existing logo"},
+      {"id": "style", "group": "Scope", "label": "Visual style", "blocks": 0, "price": 2, "depends": 1, "means": "how the design should look, such as colours or an example"},
+      {"id": "filetype", "group": "Scope", "label": "File types", "blocks": 0, "price": 2, "depends": 0, "means": "which files the client needs, such as PDF, PNG or SVG"},
+      {"id": "deadline", "group": "Constraints", "label": "Deadline", "blocks": 3, "price": 2, "depends": 0, "means": "when the design must be ready"},
+      {"id": "budget", "group": "Constraints", "label": "Budget", "blocks": 3, "price": 2, "depends": 1, "means": "what the client can spend on this project"},
+      {"id": "acceptance", "group": "Sign-off", "label": "Acceptance criteria", "blocks": 0, "price": 2, "depends": 1, "means": "how many rounds of changes are included and what makes the design final"},
+      {"id": "approver", "group": "Sign-off", "label": "Approver", "blocks": 0, "price": 0, "depends": 1, "means": "the person who gives the final yes"}
+    ]
+  }
+}

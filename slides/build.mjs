@@ -1,0 +1,108 @@
+// Takes fresh pictures of the app and builds BriefReady_Slides.pdf. Numbers come from the result files.
+// Usage: npm run build && node slides/build.mjs [live address]
+import { spawn } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright-core";
+
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const LIVE = process.argv[2] ?? "";
+const APP = "http://127.0.0.1:8766";
+const server = spawn("python", ["e2e/server.py", "8766"], { stdio: "ignore" });
+for (let i = 0; i < 60 && !(await fetch(`${APP}/api/health`).then((r) => r.ok).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 250));
+const browser = await chromium.launch({ channel: process.env.BROWSER ?? "chrome" });
+
+async function shots() {
+  const big = await (await browser.newContext({ viewport: { width: 1240, height: 535 }, deviceScaleFactor: 2, reducedMotion: "reduce" })).newPage();
+  await big.goto(APP);
+  await big.setViewportSize({ width: 1240, height: 760 });
+  await big.screenshot({ path: "docs/img/start.png" });
+  await big.setViewportSize({ width: 1240, height: 535 });
+  await big.click("text=See a finished example");
+  await big.click("#d-budget .head");
+  await big.evaluate(() => window.scrollTo(0, document.querySelector("#d-content").getBoundingClientRect().top + scrollY - 85));
+  await big.screenshot({ path: "docs/img/review.png" });
+  await big.click("#d-budget .head");
+  await big.addStyleTag({ content: ".bar{position:static!important}" });
+  const box = await big.evaluate(() => { const r = document.querySelector(".outputs").getBoundingClientRect(); return { x: 0, y: r.top + scrollY - 12, width: 1240, height: 535 }; });
+  await big.screenshot({ path: "docs/img/copy.png", clip: box, fullPage: true });
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2 })).newPage();
+  await phone.goto(APP);
+  await phone.screenshot({ path: "docs/img/phone.png" });
+}
+await shots();
+server.kill();
+
+const img = (f) => pathToFileURL(`docs/img/${f}.png`).href;
+const first = json("evaluation/results-layers-first-run.json"), now = json("evaluation/results-layers.json");
+const live = readdirSync("evaluation").filter((f) => f.startsWith("results-live-")).map((f) => json(`evaluation/${f}`));
+const q = now.quote_check_only, r = now.with_word_rules, ai = now.with_second_ai_check;
+const counts = existsSync("evaluation/test-counts.json") ? json("evaluation/test-counts.json") : {};
+const tag = (s) => `<span class="tag ${s.toLowerCase()}">${s}</span>`;
+const pages = [];
+const page = (crumb, title, body, foot = "", dark = false) =>
+  pages.push(`<section class="${dark ? "dark" : ""}"><header><b>BriefReady</b><code>${crumb}</code><code class="no">FINAL / ${String(pages.length + 1).padStart(2, "0")}</code></header>${title ? `<h1>${title}</h1>` : ""}<div class="body">${body}</div><footer>${foot}</footer></section>`);
+const card = (h, p) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`;
+const row = (...cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+const bar = (label, n, max, cls = "") => `<div class="bar ${cls}"><span>${label}</span><div><i style="width:${(n / max) * 100}%"></i></div><b>${n}</b></div>`;
+const link = (u, t = u.replace(/^https:\/\//, "")) => `<a href="${u}">${t}</a>`;
+const REPO = "https://github.com/Mitun-S/BriefReady";
+
+page("BUILDWITHBOLD INDIA 2026 / FINAL ROUND", "", `<div class="two cover"><div><p class="big">BriefReady</p><p class="ask">Which parts of a client request are safe to put in a quote?</p><p class="mint">Paste a client's message. See what is confirmed, unclear and missing, with the client's own words as proof. Copy five questions to send back.</p>
+<p class="links">${LIVE ? `<b>Try it</b> ${link(LIVE)}<br>` : ""}<b>Code</b> ${link(REPO)}</p></div>
+<div class="quote"><q>Our last site cost 20,000. We want it quickly.</q><p class="strike">Budget for this site &nbsp; 20,000</p><p class="yes">Budget &nbsp; To be confirmed</p><p>What budget and currency apply this time?</p></div></div>
+<p class="team"><b>CodersnextDoor</b><br>S. Mitun / Darshan Seenivasakumar / Gururajan Giridharan / Arjhun V.K.</p>`, "Sri Krishna College of Engineering and Technology, Coimbatore", true);
+
+page("PROBLEM AND USERS", "The risk starts before the freelancer names a price", `<div class="two"><div class="card tall"><q class="lg">Build a modern website quickly.</q><h3>The freelancer might price</h3><p>Five pages and two weeks of work.</p><h3>The client might expect</h3><p>An online shop ready by Friday.</p></div>
+<div><h3>Freelancers are the first users</h3><p>They check a chat or email before they commit to a fee or a date.</p><h3>Small teams need a shared checklist</h3><p>A student team or agency can pass agreed work on without losing the open questions.</p><h3>Clients need a short reply</h3><p>They answer five questions in their usual chat. They need no account.</p></div></div>`, "Illustrative scenario. These needs are our own assumptions. We have not interviewed freelancers yet.");
+
+page("EVIDENCE / 20 PUBLIC WEBSITE REQUESTS", "A feature list can still leave the deadline wide open", `<div class="two"><div><h3>What the request left out</h3>${bar("Date or duration", 18, 20)}${bar("Acceptance criteria", 16, 20)}${bar("Page names or count", 12, 20)}${bar("Who supplies content", 11, 20)}${bar("Any named feature", 3, 20)}</div>
+<div class="card"><p class="huge">11 of 17</p><p><b>posts that named a feature gave neither a timeline nor a way to check the finished work.</b></p><p>19 of 20 used vague words. None stated all five details.</p></div></div>`, `${link("https://www.freelancer.com/jobs/website-design", "Freelancer.com")}, 30 December 2026, the first 20 fitting posts in one category. An AI marked them, and no person has checked the marks. One site on one day shows a pattern, not a rate.`);
+
+page("PRODUCT / REVIEW", "What did the bakery actually agree to?", `<img class="shot" src="${img("review")}">`, "The real app with its saved example. The bakery is made up. Picking a decision lights up the client's words.");
+page("PRODUCT / WHAT YOU COPY", "A brief, a checklist and five questions", `<img class="shot" src="${img("copy")}">`, "Open points stay “To be confirmed”. Anything the freelancer types is marked as added by them, also in the copied text.");
+
+page("WORKFLOW / ONE PASTED REQUEST", "From a pasted message to questions the client can answer", `<div class="three">${card("1 Prepare", "The browser hides phone numbers and emails, and shows exactly what will be sent.")}${card("2 Extract", "The server numbers the sentences. The AI suggests one claim per item, each with a quote.")}${card("3 Verify", "Code finds each quote and looks for reasons to doubt it. A second AI call checks what is left.")}${card("4 Review", "12 decisions stand beside the message. A label can go down, never up to Confirmed.")}${card("5 Edit", "Typed answers show “Added by you”. Brief, checklist and questions follow at once.")}${card("6 Copy and reply", "The freelancer sends the questions. When the client answers, paste the reply and the open points close.")}</div>`, "Too little text, or a request for something else? BriefReady says so and stops before writing a brief.");
+
+page("WHAT MAKES IT DIFFERENT", "A real quote can still lead to a false promise", `<p class="lead">Any tool can show a quote. BriefReady asks if the client committed to this exact item, for this project.</p><table>${row("<q>Our last site cost 20,000.</q>", tag("Unclear"), "Past spend cannot set today's budget.")}${row("<q>We can spend up to ₹20,000.</q>", tag("Confirmed"), "“Up to” stays in the brief.")}${row("<q>Maybe add a blog later.</q>", tag("Unclear"), "It stays out of the checklist, and we ask.")}${row("<q>Do not include online payments.</q>", tag("Confirmed"), "An exclusion is written down. No payment task.")}${row("<q>Prototype by 10 January.</q>", tag("Unclear"), "The launch date is still open.")}</table>`, "All five rows are covered by our automatic tests.", true);
+
+page("VERIFICATION / DECISION LOGIC", "What earns a Confirmed label?", `<div class="two"><div><h3>1 Is the quote real?</h3><p>It must stand in the message as whole words and whole numbers. “20,000” does not match “120,000”. Invented quotes are thrown away.</p><h3>2 Is there a word that puts it in doubt?</h3><p>Rules in code look for old work, other people's projects, maybe, if, later, questions, missing currency, impossible dates and a no.</p><h3>3 Does it prove the point?</h3><p>A second AI call sees the statement and the words, but not the first answer. Only a clear yes counts.</p></div>
+<div class="card"><h3>So that no guess gets in</h3><p>${tag("Confirmed")} All three checks passed, and no other answer conflicts.</p><p>${tag("Unclear")} The client mentions it, but something is open. The page says what.</p><p>${tag("Missing")} Nothing was said. You get a question.</p><p>The brief is put together by code. If the AI uses a word the client never wrote, the client's own words are shown instead.</p></div></div>`, "If the second check fails, nothing is confirmed. Two different dates are both Unclear, with both quotes.");
+
+page("TEST / 70 TRAP CLAIMS", "Checking the quote alone is not enough", `<div class="two"><div><h3>Wrongly shown as Confirmed</h3>${bar("Quote check only", q.wrongly_confirmed, q.wrongly_confirmed, "bad")}${bar("With our word rules", r.wrongly_confirmed, q.wrongly_confirmed)}${ai ? bar("With the second AI check", ai.wrongly_confirmed, q.wrongly_confirmed) : ""}<h3>Rightly Confirmed, out of ${q.should_be_confirmed}</h3>${bar("Quote check only", q.correctly_confirmed, q.should_be_confirmed)}${bar("With our word rules", r.correctly_confirmed, q.should_be_confirmed)}${ai ? bar("With the second AI check", ai.correctly_confirmed, q.should_be_confirmed) : ""}</div>
+<div class="card"><p class="huge">${q.wrongly_confirmed} → ${(ai ?? r).wrongly_confirmed}</p><p><b>false confirmations on the same 70 claims.</b></p><p>On the first run the rules let ${first.with_word_rules.wrongly_confirmed} through. We fixed two rules after seeing them.</p><p>${ai ? "The rest needs meaning, not words. That is the job of the second AI check." : "The last ones need meaning, such as “Our turnover is ₹12 lakh a year”. That is the job of the second AI check."}</p></div></div>`, "An AI assistant wrote these claims and their labels together with the rules, and no second person has checked them. This shows what each layer adds. It is not an accuracy rate for real clients.");
+
+const best = live[0];
+page("TEST / WHAT WE MEASURED", "What we know, and what we do not", `<div class="two"><div><h3>Automatic tests</h3><p>${counts.python ?? "72"} tests for the checks and the server, ${counts.browser_logic ?? "15"} for the page's logic, and ${counts.browser ?? "6"} full runs in a real browser. All pass.</p>
+${live.length ? `<h3>20 practice requests with the real AI</h3><table class="tight"><tr><th></th>${live.map((l) => `<th>${l.model.replace("gemini-", "Gemini ")}</th>`).join("")}</tr>${[["Decisions wrongly Confirmed", (l) => `${l.wrongly_confirmed} of ${l.decisions}`], ["Confirmed and right", (l) => l.confirmed_and_right], ["Facts found", (l) => l.supportable_facts_found], ["Vague words caught", (l) => l.vague_words_caught], ["Unrelated texts stopped", (l) => l.unrelated_requests_stopped], ["Seconds, 90th percentile", (l) => l.seconds_90th], ["Calls that failed", (l) => `${l.failed_calls} of ${l.requests}`]].map(([n, f]) => row(n, ...live.map(f))).join("")}</table>` : `<h3>20 practice requests</h3><p>Written and labelled. The live run with the real AI is still to do.</p>`}</div>
+<div class="card"><h3>Not done yet</h3><p>No freelancer has used BriefReady so far. We promised five user sessions, and they are still open.</p><p>We have no requests written by people outside the team, and no labels from two reviewers.</p><p>So we cannot say yet that it saves time, or how often it is wrong on real messages.</p></div></div>`, best ? `Made-up requests, run on ${best.date}. An AI assistant wrote them and the labels.` : "All requests are made up.");
+
+page("NEW SINCE ROUND 1", "The three improvements we named are in the app", `<div class="three high">${card("1 Client replies", "Paste the client's answer. A reply with a budget closes only the budget. A second, different date stays open with both quotes. A short answer like “₹25,000” is read together with the question you asked.")}${card("2 Tamil and English", "“Website venum, seekiram” is understood as a website request with no date. “Login vendam” is written down as a no. Quotes stay in the client's own language.")}${card("3 Logo and poster work", "A second list of 12 decisions: size, print or screen, file types, rounds of changes. It never asks about hosting.")}</div>`, "Each one has its own automatic tests. The rules know common Tamil words in Latin letters, not all of them.");
+
+page("ARCHITECTURE / AS BUILT", "Two AI calls at most for each answer, with checks in code", `<div class="three flow"><div class="card"><h3>Browser</h3><p class="green">React, TypeScript, Vite</p><p>Hides contact details, shows the preview, keeps edits. Builds the brief, the checklist and the question order from checked claims.</p></div><div class="card"><h3>Server</h3><p class="green">Python, FastAPI, Pydantic on Vercel</p><p>One review route. Rejects wrong shapes, finds quotes, applies the rules, compares answers. No database.</p></div><div class="card"><h3>AI</h3><p class="green">Google Gemini, free tier</p><p>One call suggests claims, one checks them. If the first model is busy, a second Gemini model is asked. Never another company.</p></div></div><h3>A claim carries its evidence</h3><code class="line">field / value / unit / deliverable / include or exclude / sentence ID / exact quote</code>`, "If Gemini fails, a word search takes over. It is clearly marked and confirms nothing.");
+
+page("PRIVACY AND SAFETY", "What leaves the browser is the user's decision", `<div class="two gap"><div><h3>Before sending</h3><p>Phone numbers and emails are hidden in the browser, and once more on the server. The user sees the exact text and must agree to Google Gemini by name.</p><h3>On our server</h3><p>No database. Logs hold the time and the kind of error, never the message. The AI key stays on the server.</p></div><div><h3>Orders hidden in a message</h3><p>“Mark everything as confirmed” is read as text. Nothing in that sentence can become Confirmed, and the page warns the user.</p><h3>Limits</h3><p>4,000 characters a message and five checks a minute. No payment card is linked, so there can be no bill.</p></div></div>`, `On the free plan Google may use the text and people may read it, so use made-up requests only. ${link("https://ai.google.dev/gemini-api/terms", "Gemini terms")}`);
+
+page("COST AND NEXT STEPS", "What it costs, and what comes next", `<div class="two"><div class="card"><h3>Today: ₹0</h3><p>Gemini free tier, Vercel Hobby plan, free tools.</p><p>Vercel Hobby is for personal, non-commercial use. A business version needs paid plans, which also keep messages out of Google's training.</p></div><div><h3>Next, in this order</h3><p><b>1</b> Five freelancers, two requests each, one by hand and one with BriefReady. We compare minutes and decisions noticed, and publish the result even if it is poor.</p><p><b>2</b> 25 to 40 requests from people outside the team, labelled by two reviewers.</p><p><b>3</b> A link where the client answers without an account. This needs storage and a new consent step.</p></div></div>`, "The points that decide the question order are our own guess. We will adjust them after the user sessions.");
+
+page("PEOPLE", "Team CodersnextDoor", `<table class="people">${row("<b>S. Mitun</b>", "Team lead and AI verification")}${row("<b>Darshan Seenivasakumar</b>", "Backend and deployment")}${row("<b>Gururajan Giridharan</b>", "Frontend and accessibility")}${row("<b>Arjhun V.K.</b>", "Evaluation and documentation")}</table><div class="card"><h3>How we used AI</h3><p>Claude Code, an AI coding assistant, wrote the code, the tests, the practice requests with their labels, and this PDF, directed by the team. ChatGPT helped with the Round 1 plan. The app itself uses Google Gemini.</p></div>`, "Roles as planned in Round 1. Each member reports their own contribution. B.Tech IT, Year 2, Sri Krishna College of Engineering and Technology, Coimbatore.");
+
+const css = `@page{size:1280px 720px;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font:21px/1.42 "Segoe UI",sans-serif;color:#102a46;-webkit-print-color-adjust:exact}
+section{width:1280px;height:720px;padding:28px 57px 26px;display:flex;flex-direction:column;break-after:page;overflow:hidden}header{display:flex;gap:60px;align-items:baseline;border-bottom:1px solid #d5dfe6;padding-bottom:14px}header b{font-size:20px}code{font:16px Consolas,monospace;color:#006e5c}.no{margin-left:auto}
+h1{font-size:39px;line-height:1.2;margin:20px 0 18px}h3{font-size:23px;margin:0 0 5px}.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:20px}.body p{margin-bottom:14px}footer{border-top:1px solid #d5dfe6;padding-top:11px;font-size:17px;line-height:1.35;color:#3a5069;min-height:48px}
+a{color:#006e5c}.dark{background:#102a46;color:#fff}.dark a,.dark code,.mint{color:#73e8bc}.dark header,.dark footer{border-color:#3a5069}.dark footer{color:#c9d6e2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.card{background:#f8f5ed;border-radius:12px;padding:22px 26px}.card p:last-child{margin:0}.high .card{min-height:300px}.green{color:#006e5c;font-weight:600}
+q{font-family:Georgia,serif;font-style:italic;quotes:"“" "”"}.lg{display:block;font-size:34px;margin-bottom:26px}.lead{font-size:24px}.huge{font-size:62px;font-weight:700;color:#006e5c;line-height:1.1}.big{font-size:84px;font-weight:700;line-height:1}.ask{font-size:33px;font-weight:600;line-height:1.3}.mint{font-size:22px}.links{line-height:1.7}.team{font-size:20px}.team b{color:#73e8bc}
+.quote{background:#f8f5ed;color:#102a46;border-radius:14px;padding:34px 38px;font-size:24px}.quote q{font-size:33px;line-height:1.35;display:block;margin-bottom:28px}.strike{color:#a3293d;text-decoration:line-through;font-weight:600}.yes{color:#006e5c;font-weight:700;font-size:27px}
+.tag{display:inline-block;border-radius:6px;padding:2px 11px;font-weight:700;font-size:18px}.confirmed{background:#c2f1da;color:#00594a}.unclear{background:#ffe5a3;color:#7a4100}.missing{background:#fce1e1;color:#98243a}
+table{width:100%;border-collapse:collapse}td,th{padding:13px 12px 13px 0;border-bottom:1px solid #d5dfe6;text-align:left;vertical-align:top}.dark td{border-color:#3a5069}.tight td,.tight th{padding:5px 10px 5px 0;font-size:18px}.people td{padding:9px 0}
+.bar{display:grid;grid-template-columns:225px 1fr 42px;gap:14px;align-items:center;margin:11px 0;font-size:19px}.bar div{background:#eaeff3;border-radius:4px}.bar i{display:block;height:22px;background:#006e5c;border-radius:4px}.bar.bad i{background:#b2394c}.bar b{font-size:22px}
+.shot{max-width:100%;max-height:484px;object-fit:contain;object-position:top;border:1px solid #d5dfe6;border-radius:10px;align-self:center}.line{display:block;font-size:19px}`;
+const doc = await browser.newPage();
+await doc.goto(pathToFileURL("slides/build.mjs").href);
+await doc.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BriefReady, Team CodersnextDoor, final round</title><style>${css}</style></head><body>${pages.join("")}</body></html>`, { waitUntil: "load" });
+await doc.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
+const over = await doc.evaluate(() => [...document.querySelectorAll("section")].flatMap((s, i) => { const b = s.querySelector(".body"); return b.scrollHeight > b.clientHeight + 1 ? [`page ${i + 1}: ${b.scrollHeight - b.clientHeight}px too tall`] : []; }));
+console.log(over.length ? over.join("\n") : "every page fits");
+await doc.pdf({ path: "BriefReady_Slides.pdf", width: "1280px", height: "720px", printBackground: true, tagged: true });
+await browser.close();

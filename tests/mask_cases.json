@@ -1,0 +1,13 @@
+[
+  ["Mail a.b@shop.in or call +91 98765 43210, budget ₹20,000", "Mail [email hidden] or call [phone hidden], budget ₹20,000"],
+  ["9876543210", "[phone hidden]"],
+  ["call,9876543210", "call,[phone hidden]"],
+  ["Office (0422) 267-8001 22.", "Office [phone hidden]."],
+  ["98765-43210, 98765 43211.", "[phone hidden], [phone hidden]."],
+  ["20000-25000 rupees", "20000-25000 rupees"],
+  ["20,000 to 30,000", "20,000 to 30,000"],
+  ["2027-01-13", "2027-01-13"],
+  ["12 January 2027", "12 January 2027"],
+  ["Rs 1000000000", "Rs 1000000000"],
+  ["5 pages, 3 photos", "5 pages, 3 photos"]
+]

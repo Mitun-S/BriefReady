@@ -1,0 +1,49 @@
+{
+ "quote_check_only": {
+  "claims": 70,
+  "should_be_confirmed": 24,
+  "shown_as_confirmed": 65,
+  "correctly_confirmed": 24,
+  "wrongly_confirmed": 41,
+  "missed": 0,
+  "invented_quotes_dropped": 5
+ },
+ "with_word_rules": {
+  "claims": 70,
+  "should_be_confirmed": 24,
+  "shown_as_confirmed": 27,
+  "correctly_confirmed": 24,
+  "wrongly_confirmed": 3,
+  "missed": 0,
+  "invented_quotes_dropped": 5
+ },
+ "word_rules_got_wrong": [
+  {
+   "message": "Our turnover is ₹12 lakh a year.",
+   "field": "budget",
+   "scope": "include",
+   "quote": "₹12 lakh a year",
+   "right": "unclear",
+   "rules_said": "confirmed",
+   "reasons": []
+  },
+  {
+   "message": "Our shop opened on 5 March 2019.",
+   "field": "deadline",
+   "scope": "include",
+   "quote": "5 March 2019",
+   "right": "unclear",
+   "rules_said": "confirmed",
+   "reasons": []
+  },
+  {
+   "message": "Our exam ends on 9 January so call after that.",
+   "field": "deadline",
+   "scope": "include",
+   "quote": "9 January",
+   "right": "unclear",
+   "rules_said": "confirmed",
+   "reasons": []
+  }
+ ]
+}
