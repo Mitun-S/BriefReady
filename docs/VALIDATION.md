@@ -9,6 +9,7 @@
 | Trap claims | 70 | Yes, two rules | [`claims.py`](../evaluation/claims.py) |
 | Practice requests | 20 | Yes | [`cases.py`](../evaluation/cases.py) |
 | Fresh requests | 12 | No | [`cases.py`](../evaluation/cases.py) |
+| Wider requests: apps, videos, writing, chats, lists with headings, Hindi | 16 | Yes, one word, after the first run | [`cases.py`](../evaluation/cases.py) |
 | Practice replies | 12 | Yes | [`replies.py`](../evaluation/replies.py) |
 | Fresh replies | 10 | No | [`replies.py`](../evaluation/replies.py) |
 
@@ -16,11 +17,15 @@
 
 ## Requests
 
-| | Practice, first run | Practice, after fixes | Fresh |
-|---|---:|---:|---:|
-| Wrongly Confirmed | 4 of 144 (2.8%) | 1 of 216 (0.5%) | 1 of 132 (0.8%) |
-| Facts found | 27 of 28 | 38 of 39 | 25 of 29 |
-| Requests without an AI answer | 6 of 20 | 0 of 20 | 0 of 12 |
+| Run | Wrongly Confirmed | Clear facts found | Vague words caught | Requests without an AI answer |
+|---|---:|---:|---:|---:|
+| Practice, 1 January, first run | 4 of 144 (2.8%) | 27 of 28 | 9 of 9 | 6 of 20 |
+| Practice, 1 January, after fixes | 1 of 216 (0.5%) | 38 of 39 | 12 of 12 | 0 of 20 |
+| Fresh, 1 January | 1 of 132 (0.8%) | 25 of 29 | 5 of 5 | 0 of 12 |
+| Wider, 2 January, **first run** | 1 of 168 (0.6%) | 34 of 39 | 4 of 5 | 0 of 16 |
+| Practice, 2 January, the app as it is now | 2 of 204 (1.0%) | 37 of 38 | 12 of 12 | 1 of 20 |
+| Fresh, 2 January, the app as it is now | 2 of 132 (1.5%) | 25 of 29 | 5 of 5 | 0 of 12 |
+| Wider, 2 January, the app as it is now | 0 of 168 (0.0%) | 35 of 39 | 5 of 5 | 0 of 16 |
 
 What the first run showed, and what we changed:
 
@@ -29,7 +34,15 @@ What the first run showed, and what we changed:
 - "By 5 March. Actually no, by 20 February" showed only one date. Both are now shown, and we ask.
 - Six requests got no AI answer. The test now spaces its calls, and the app has a backup model that works.
 
-**Still wrong:** "I want an online shop for handmade soap" was accepted as a feature, and "The committee will test the event form" was taken as who approves the work.
+**Still wrong in the last run:** "I want an online shop for handmade soap" was accepted as a feature. "The committee will test the event form" was taken as who approves the work. Twice, a gallery, a form or a timetable was written down as a settled list of pages. We did not change anything because of the fresh requests, so these mistakes are still in the app.
+
+**The same test can give a different number.** On 1 January the fresh set had 1 wrong decision, and on 2 January it had 2. The instruction for the AI had changed, and the AI also does not answer the same way each time. One practice request got no answer from Google on 2 January and is left out of that row.
+
+### What changed on 2 January
+
+We wrote six messages the way a judge might, and ran them on the real AI. Most went wrong: a mobile app and a promo video were refused, a time stamp in a WhatsApp chat became a deadline, "Not needed" above a list was ignored, "nahi chahiye" (Hindi: not wanted) was not seen as a no, and "6 weeks from advance payment" became "6 weeks". We fixed all of them, and then wrote the 16 wider requests. [Their right answers were committed](https://github.com/Mitun-S/BriefReady/commits/main/evaluation/cases.py) before the first run.
+
+That first run took "energetic" as a clear style. We added it and three similar words (lively, youthful, fun) to the list of vague words, and ran all sets again.
 
 ## Against one careful prompt
 
@@ -37,12 +50,12 @@ What the first run showed, and what we changed:
 
 | Same 32 requests, same Gemini model | One careful prompt | BriefReady |
 |---|---:|---:|
-| **Wrongly Confirmed**, 20 practice requests | 7 of 216 | **1 of 216** |
-| **Wrongly Confirmed**, 12 fresh requests | 3 of 132 | **1 of 132** |
-| Clear facts found | **67 of 68** | 63 of 68 |
+| **Wrongly Confirmed**, 20 practice requests | 7 of 216 | **2 of 204** |
+| **Wrongly Confirmed**, 12 fresh requests | 3 of 132 | **2 of 132** |
+| Clear facts found | **67 of 68** | 62 of 67 |
 | Vague words caught | 15 of 17 | **17 of 17** |
 | Quotes that are not word for word in the message | 2 | **0**, they are thrown away |
-| Seconds, middle value | **1.6** | 3.9 |
+| Seconds, middle value | **1.6** | 2.8 |
 
 What the prompt wrongly confirmed, by our labels:
 
@@ -70,6 +83,8 @@ The prompt was right about every old price, and it found four more clear facts t
 | Replies without an AI answer | 1 | 0 | 0 |
 
 Replies without an AI answer are left out of the other rows.
+
+The practice replies ran again on 2 January, with the app as it is now. The fresh replies are from 1 January. We started them again on 2 January, but Google's daily limit stopped 8 of the 10, so that run says nothing and we kept the older one.
 
 What the first run showed, and what we changed:
 

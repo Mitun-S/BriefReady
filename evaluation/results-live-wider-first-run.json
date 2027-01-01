@@ -1,0 +1,302 @@
+{
+ "set": "wider",
+ "model": "gemini-3.5-flash-lite",
+ "date": "2027-01-02",
+ "requests": 16,
+ "failed_calls": 0,
+ "decisions": 168,
+ "wrongly_confirmed": 1,
+ "confirmed_and_right": "34 of 35",
+ "supportable_facts_found": "34 of 39",
+ "vague_words_caught": "4 of 5",
+ "unrelated_requests_stopped": "2 of 2",
+ "seconds_median": 5.2,
+ "seconds_90th": 8.1,
+ "rows": [
+  {
+   "text": "We want an Android app for our gym members. They should be a",
+   "kind": "project",
+   "ms": 4676,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.0s",
+    "gemini-3.5-flash-lite 200 1.7s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [
+    "format"
+   ],
+   "right": 5,
+   "want": 6,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "Need a 2 minute promo video for our cafe. We will send the f",
+   "kind": "project",
+   "ms": 5148,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.5s",
+    "gemini-3.5-flash-lite 200 1.6s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [
+    "style"
+   ],
+   "missed": [],
+   "right": 4,
+   "want": 4,
+   "wrong_quotes": [
+    "style: It should feel energetic"
+   ],
+   "vague": 1,
+   "vague_caught": 0
+  },
+  {
+   "text": "Looking for someone to write ten blog articles about home ga",
+   "kind": "project",
+   "ms": 3869,
+   "tries": [
+    "gemini-3.5-flash-lite 200 1.2s",
+    "gemini-3.5-flash-lite 200 2.7s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 2,
+   "want": 2,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "Can you take photos of our new restaurant? Maybe 30 pictures",
+   "kind": "project",
+   "ms": 4175,
+   "tries": [
+    "gemini-3.5-flash-lite 200 4.2s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 0,
+   "want": 0,
+   "wrong_quotes": [],
+   "vague": 1,
+   "vague_caught": 1
+  },
+  {
+   "text": "I need an Excel sheet that tracks stock for my medical shop.",
+   "kind": "project",
+   "ms": 5726,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.5s",
+    "gemini-3.5-flash-lite 200 2.2s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [
+    "format"
+   ],
+   "right": 2,
+   "want": 3,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "We need a mobile app like Uber for our town. Something simpl",
+   "kind": "project",
+   "ms": 4389,
+   "tries": [
+    "gemini-3.5-flash-lite 200 1.3s",
+    "gemini-3.5-flash-lite 200 3.0s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 1,
+   "want": 1,
+   "wrong_quotes": [],
+   "vague": 1,
+   "vague_caught": 1
+  },
+  {
+   "text": "Translate our product manual from English to Tamil. It is 40",
+   "kind": "project",
+   "ms": 5344,
+   "tries": [
+    "gemini-3.5-flash-lite 200 4.1s",
+    "gemini-3.5-flash-lite 200 1.3s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [
+    "acceptance"
+   ],
+   "right": 3,
+   "want": 4,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "Hi bro, need a website for my bike rental shop\nYes, online p",
+   "kind": "website",
+   "ms": 4748,
+   "tries": [
+    "gemini-3.5-flash-lite 200 1.0s",
+    "gemini-3.5-flash-lite 200 3.7s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [
+    "budget"
+   ],
+   "right": 1,
+   "want": 2,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "We are a small travel company and want to redo our website.\n",
+   "kind": "website",
+   "ms": 8097,
+   "tries": [
+    "gemini-3.5-flash-lite 200 4.8s",
+    "gemini-3.5-flash-lite 200 3.3s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 4,
+   "want": 4,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "New website for our NGO.\n\nMust have:\n- donation button\n- pho",
+   "kind": "website",
+   "ms": 8496,
+   "tries": [
+    "gemini-3.5-flash-lite 200 4.3s",
+    "gemini-3.5-flash-lite 200 4.2s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 1,
+   "want": 1,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "Bhaiya meri dukaan ke liye website chahiye, jaldi. Home aur ",
+   "kind": "website",
+   "ms": 6706,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.8s",
+    "gemini-3.5-flash-lite 200 2.9s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 3,
+   "want": 3,
+   "wrong_quotes": [],
+   "vague": 1,
+   "vague_caught": 1
+  },
+  {
+   "text": "Pichli website 30,000 rupaye mein bani thi, bekaar thi. Is b",
+   "kind": "website",
+   "ms": 7373,
+   "tries": [
+    "gemini-3.5-flash-lite 200 2.8s",
+    "gemini-3.5-flash-lite 200 4.6s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 2,
+   "want": 2,
+   "wrong_quotes": [],
+   "vague": 1,
+   "vague_caught": 1
+  },
+  {
+   "text": "Hamare restaurant ke liye logo chahiye. Laal aur sunehra ran",
+   "kind": "design",
+   "ms": 7250,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.6s",
+    "gemini-3.5-flash-lite 200 3.6s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [],
+   "right": 2,
+   "want": 2,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "Poster for blood donation camp\n\nDetails:\n- A3 size\n- for pri",
+   "kind": "design",
+   "ms": 5464,
+   "tries": [
+    "gemini-3.5-flash-lite 200 1.6s",
+    "gemini-3.5-flash-lite 200 3.9s"
+   ],
+   "failed": false,
+   "slots": 12,
+   "wrongly_confirmed": [],
+   "missed": [
+    "items"
+   ],
+   "right": 4,
+   "want": 5,
+   "wrong_quotes": [],
+   "vague": 0,
+   "vague_caught": 0
+  },
+  {
+   "text": "How do I install WhatsApp on my new laptop?",
+   "kind": null,
+   "ms": 3415,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.4s"
+   ],
+   "failed": false,
+   "stopped_rightly": true
+  },
+  {
+   "text": "We are hiring a full-time video editor in Pune. Salary ₹30,0",
+   "kind": null,
+   "ms": 3911,
+   "tries": [
+    "gemini-3.5-flash-lite 200 3.9s"
+   ],
+   "failed": false,
+   "stopped_rightly": true
+  }
+ ]
+}

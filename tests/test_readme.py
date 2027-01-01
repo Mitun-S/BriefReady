@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from evaluation.readme_numbers import compare_table, load, trust
+from evaluation.readme_numbers import compare_table, load, runs_table, trust
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["README.md", *(f"docs/{p.name}" for p in sorted((ROOT / "docs").glob("*.md")))]
@@ -17,10 +17,11 @@ def test_the_readme_shows_the_result_files():
     assert compare_table() in read("README.md")
     assert trust() in read("README.md")
     assert compare_table() in read("docs/VALIDATION.md")
+    assert runs_table() in read("docs/VALIDATION.md")
 
 
 def test_the_stages_show_the_result_files():
-    first, practice, fresh = load("live-first-run"), load("live-practice-gemini-3.5-flash-lite"), load("live-fresh-gemini-3.5-flash-lite")
+    first, practice, fresh = load("live-first-run"), load("live-practice-1-jan"), load("live-fresh-1-jan")
     rate = lambda r: f"{r['wrongly_confirmed'] / r['decisions']:.1%}"
     for text in (f"**{rate(first)} wrongly Confirmed**", f"{rate(practice)} on the same requests, {rate(fresh)} on 12 fresh ones"):
         assert text in read("README.md"), text

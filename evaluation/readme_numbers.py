@@ -35,13 +35,24 @@ def compare_table() -> str:
     return "| Same 32 requests, same Gemini model | One careful prompt | BriefReady |\n|---|---:|---:|\n" + "\n".join(f"| {a} | {b} | {c} |" for a, b, c in rows)
 
 
+def runs_table() -> str:
+    """Every run on the real AI, in the order it happened."""
+    rows = [("Practice, 1 January, first run", "live-first-run"), ("Practice, 1 January, after fixes", "live-practice-1-jan"), ("Fresh, 1 January", "live-fresh-1-jan"),
+            ("Wider, 2 January, **first run**", "live-wider-first-run"), ("Practice, 2 January, the app as it is now", "live-practice-gemini-3.5-flash-lite"),
+            ("Fresh, 2 January, the app as it is now", "live-fresh-gemini-3.5-flash-lite"), ("Wider, 2 January, the app as it is now", "live-wider-gemini-3.5-flash-lite")]
+    line = lambda name, r: f"| {name} | {r['wrongly_confirmed']} of {r['decisions']} ({r['wrongly_confirmed'] / r['decisions']:.1%}) | {r['supportable_facts_found']} | {r['vague_words_caught']} | {r['failed_calls']} of {r['requests']} |"
+    return "| Run | Wrongly Confirmed | Clear facts found | Vague words caught | Requests without an AI answer |\n|---|---:|---:|---:|---:|\n" + "\n".join(line(n, load(f)) for n, f in rows)
+
+
 def trust() -> str:
     now, first = load("layers"), load("live-first-run")
     q, r, ai = now["quote_check_only"], now["with_word_rules"], now["with_second_ai_check"]
     a, b, c = load("replies-first-run"), load("replies-practice"), load("replies-fresh")
+    w, x = load("live-wider-first-run"), load("live-wider-gemini-3.5-flash-lite")
     return "\n".join([
         f"- **Every layer earns its place.** On {q['claims']} trap claims, checking only that the quote exists gave **{q['wrongly_confirmed']}** false confirmations. With the word rules it was **{r['wrongly_confirmed']}**, and with the second AI check **{ai['wrongly_confirmed']}**. The price: of {q['should_be_confirmed']} good claims, {ai['correctly_confirmed']} were still Confirmed.",
         f"- **Replies are tested too.** In {b['replies'] + c['replies']} made-up client replies, nothing was wrongly settled. The app found {b['answers_found']} clear answers in the practice replies and {c['answers_found']} in the fresh ones.",
+        f"- **Apps, videos, chats and Hindi are tested too.** We saved the right answers for {w['requests']} wider requests before the first run. That run confirmed {w['wrongly_confirmed']} of {w['decisions']} decisions wrongly (“energetic” was taken as a clear style) and found {w['supportable_facts_found']} clear facts. We added that word to our list. Now it is {x['wrongly_confirmed']} of {x['decisions']}, and {x['supportable_facts_found']} facts.",
         "- **Fresh means fresh.** No rule or instruction was changed because of a fresh request or reply.",
         f"- **First runs are kept.** At first, {first['wrongly_confirmed']} of {first['decisions']} decisions ({first['wrongly_confirmed'] / first['decisions']:.1%}) were wrongly Confirmed, over our limit of 2%, and only {a['answers_found']} clear answers in replies were found.",
         "- **Misses are printed.** [How it was tested](docs/VALIDATION.md) lists what is still wrong.",
