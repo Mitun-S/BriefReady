@@ -64,6 +64,11 @@ For each item, read the marked sentence and the sentences around it. Answer:
 If "question" is given, the client's text may be a short answer to it.
 Answer every item once, with its id. Give the reason in at most 12 plain English words."""
 
+# Added only when a reply is checked.
+VERIFY_REPLY = """
+
+If "question" is given, the marked sentence is part of the client's answer to that question. Read the two together: after "What budget applies this time?", the answer "₹25,000" alone is a clear yes for a budget of ₹25,000. An answer about someone else, an old project, a guess or a condition is still not a yes. If the words answer a different question, say "unsure"."""
+
 EXTRACT_SCHEMA = {
     "type": "object",
     "properties": {
@@ -139,4 +144,4 @@ class Gemini:
         return self._ask(EXTRACT, data, EXTRACT_SCHEMA)
 
     def verify(self, items: list[dict]) -> dict:
-        return self._ask(VERIFY, {"items": items}, VERIFY_SCHEMA)
+        return self._ask(VERIFY + (VERIFY_REPLY if any("question" in i for i in items) else ""), {"items": items}, VERIFY_SCHEMA)

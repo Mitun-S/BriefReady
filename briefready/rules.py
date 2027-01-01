@@ -50,11 +50,11 @@ NOT_CONDITION = w(r"(?:let (?:me|us) know|tell (?:me|us)|ask(?: me| us)?|see|che
 LATER = w(r"later|phase (?:2|two)|second phase|in (?:the )?future|eventually|down the line|after launch|next year|some ?day|appuram|apram|pinnadi")
 JOKE = w(r"ha(?:ha)+|lol|lmao|just kidding|jk|kidding|joking|joke")
 OPEN_LIST = w(r"etc|and so on|and more|stuff|and other things|things like that|ellam")
-NEGATION = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|isn'?t|won'?t|vendam|vendaam|venam|venaam|illa|illai|illama")
+NEGATION = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|isn'?t|won'?t|left out|leave (?:[\w-]+ ){0,4}out|leave out|vendam|vendaam|venam|venaam|illa|illai|illama")
 TAMIL_NEGATION = re.compile("வேண்டாம்|இல்லை")
 # In Tamil the no comes after the thing, so it never reaches forward to the next thing.
 FORWARD_NO = w(r"no|not|don'?t|doesn'?t|do not|does not|without|never|skip|except|exclude|excluding|won'?t")
-NOT_NEGATION = w(r"not only|don'?t forget|do not forget|no later than|not later than|not sure|no problem|no issues?|can'?t wait|cannot wait|no rush|why not|"
+NOT_NEGATION = w(r"don'?t leave|do not leave|not only|don'?t forget|do not forget|no later than|not later than|not sure|no problem|no issues?|can'?t wait|cannot wait|no rush|why not|"
                  r"not more than|no more than|don'?t know|do not know|not decided|not finali[sz]ed|no idea")
 WANT = w(r"need|needs|want|wants|add|include|have|should|must|please|only|with|venum|vendum|just|keep|make|build")
 OLD_THING = (r"(?:last|previous|old|older|earlier|former|first|existing|current|present|pona|pazhaya|palaya)\s+"
@@ -88,7 +88,7 @@ UNIT = r"(?:k|lakhs?|lacs?|crores?|cr|thousand|hundred|million|l)"
 AMOUNT = r"\d[\d,]*(?:\.\d+)?"
 MONEY = re.compile(
     rf"(?P<q>(?:up ?to|max(?:imum)?(?: of)?|under|below|within|around|about|approx(?:imately)?\.?|at least|minimum(?: of)?|not more than|no more than|less than|more than|nearly|roughly|between|from|only)\s+)?"
-    rf"(?P<c1>{CURRENCY}\s*)?(?P<n>{AMOUNT})(?P<u1>\s*{UNIT}\b)?(?P<r>\s*(?:-|–|to|and|or)\s*(?:{CURRENCY}\s*)?{AMOUNT}(?:\s*{UNIT}\b)?)?(?P<c2>\s*{CURRENCY}(?!\w))?(?P<t>\s*(?:max(?:imum)?|only)\b)?", re.I)
+    rf"(?P<c1>{CURRENCY}\s*)?(?P<n>{AMOUNT})(?P<u1>\s*{UNIT}\b)?(?P<r>\s*(?:-|–|to|and|or)\s*(?:{CURRENCY}\s*)?{AMOUNT}(?:\s*{UNIT}\b)?)?(?P<c2>\s*{CURRENCY}(?!\w))?(?P<t>\s*(?:max(?:imum)?|only|at (?:the )?most|at least|or (?:less|more|below|under))\b)?", re.I)
 WORD_MONEY = re.compile(rf"(?<!\w)(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|half a)\s+(?:thousand|lakhs?|hundred)(?:\s+{CURRENCY})?(?!\w)", re.I)
 COLOURS = (r"red|blue|green|yellow|orange|purple|violet|pink|brown|black|white|gr[ae]y|gold(?:en)?|silver|maroon|navy|teal|cream|beige|turquoise|"
            r"dark|light|pastel|neon|bright")

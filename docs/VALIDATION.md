@@ -1,0 +1,62 @@
+# What we measured, and how far to trust it
+
+**All texts here are made up.** An AI assistant (Claude Code) wrote them together with the right answers, and no second person has checked them. The numbers show that the checks do their job on hard examples. They are **not** an accuracy rate for real clients.
+
+## The sets
+
+| Set | Size | Used to improve the app? | File |
+|---|---:|---|---|
+| Trap claims | 70 | Yes, two rules | [`claims.py`](../evaluation/claims.py) |
+| Practice requests | 20 | Yes | [`cases.py`](../evaluation/cases.py) |
+| Fresh requests | 12 | No | [`cases.py`](../evaluation/cases.py) |
+| Practice replies | 12 | Yes | [`replies.py`](../evaluation/replies.py) |
+| Fresh replies | 10 | No | [`replies.py`](../evaluation/replies.py) |
+
+"Fresh" texts were written after the first run and before the next one. No rule or instruction was changed because of them.
+
+## Requests
+
+| | Practice, first run | Practice, after fixes | Fresh |
+|---|---:|---:|---:|
+| Wrongly Confirmed | 4 of 144 (2.8%) | 1 of 216 (0.5%) | 1 of 132 (0.8%) |
+| Facts found | 27 of 28 | 38 of 39 | 25 of 29 |
+| Requests without an AI answer | 6 of 20 | 0 of 20 | 0 of 12 |
+
+What the first run showed, and what we changed:
+
+- "Photography work" was taken as a goal. The instruction now says that the kind of business is not a goal.
+- "Colourful" was taken as a clear style. It is now on the list of vague words.
+- "By 5 March. Actually no, by 20 February" showed only one date. Both are now shown, and we ask.
+- Six requests got no AI answer. The test now spaces its calls, and the app has a backup model that works.
+
+**Still wrong:** "I want an online shop for handmade soap" was accepted as a feature, and "The committee will test the event form" was taken as who approves the work.
+
+## Replies
+
+| | Practice, first run | Practice, now | Fresh |
+|---|---:|---:|---:|
+| Replies | 12 | 12 | 10 |
+| **Decisions wrongly settled** | 0 | 0 | 0 |
+| Clear answers found | 9 of 13 | 15 of 15 | 10 of 11 |
+| Changed answers opened again | 1 of 1 | 1 of 1 | 1 of 1 |
+| Replies without an AI answer | 1 | 0 | 0 |
+
+Replies without an AI answer are left out of the other rows.
+
+What the first run showed, and what we changed:
+
+- A short answer such as "₹35,000" stayed open, because the second check did not read it together with the question. Now it does.
+- "Leave the blog out" was not seen as a clear no. Now it is.
+- "₹30,000 at most" lost its "at most". The second check stopped it. Now the limit stays with the amount. This came up in the second practice run, so the practice numbers are from a third run. The fresh replies hold no such words.
+
+**Still missed:** "40,000 rupees", followed by "not fixed yet" for the next question. The second check read the two lines as one. The budget stays open, so the freelancer asks again.
+
+## What we could not test
+
+- Real messages from people outside the team, with right answers from two reviewers.
+- Real users. The [session sheet](USER_SESSIONS.md) is ready.
+- Long chats, voice notes, pictures, and languages other than English and Tamil mixed with English.
+
+## Run it again
+
+See [Run it yourself](../README.md#run-it-yourself). Every run writes its full result to [`evaluation/`](../evaluation). The AI can answer differently each time, so the numbers can move a little.

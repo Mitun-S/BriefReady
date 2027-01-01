@@ -1,7 +1,7 @@
 <h1 align="center">BriefReady</h1>
 <p align="center"><b>Which parts of a client request are safe to put in a quote?</b><br>
 Paste the message. See what is confirmed, unclear and missing, with the client's own words as proof. Copy five questions to send back.</p>
-<p align="center"><a href="https://briefready-nine-pearl.vercel.app">Open the live app</a> · <a href="BriefReady_Slides.pdf">Slides (PDF)</a> · <a href="#what-the-tests-show">Tests</a> · <a href="#run-it-yourself">Run it yourself</a></p>
+<p align="center"><a href="https://briefready-nine-pearl.vercel.app">Open the live app</a> · <a href="BriefReady_Slides.pdf">Slides (PDF)</a> · <a href="#what-the-tests-show">Tests</a> · <a href="#what-we-promised-and-where-it-stands">Promises</a> · <a href="#run-it-yourself">Run it yourself</a></p>
 
 ![The review page: the bakery's message on the left, twelve decisions on the right, and the old price marked as Unclear](docs/img/review.png)
 
@@ -19,9 +19,12 @@ Paste the message. See what is confirmed, unclear and missing, with the client's
 3. **Review** the 12 decisions. Pick one, and its words light up in the message.
 4. **Correct it.** You can lower a label. If you know an answer, type it. It will always show "added by you".
 5. **Copy** the brief, the checklist or the questions. You send them yourself.
-6. **Paste the client's reply.** Each new answer closes only its own decision.
+6. **Copy the answer link** and send it. Your client types short answers on a simple page and sends you one reply. No login, and that page sends us nothing.
+7. **Paste the client's reply.** Each new answer closes only its own decision, and the page lists what changed.
 
 ![The brief with open points marked To be confirmed, and five questions for the client](docs/img/copy.png)
+
+<p align="center"><img src="docs/img/client.png" width="270" alt="The client's page on a phone: five questions, each with a box and Not decided yet"> &nbsp; <img src="docs/img/changes.png" width="480" alt="What the replies changed: the budget went from Unclear to 25,000 rupees, with the client's words"></p>
 
 It reads requests for **websites, logos and posters**, in **English, or Tamil and English mixed** ("website venum, seekiram").
 
@@ -54,6 +57,8 @@ flowchart LR
 **Question order:** 3 points if work cannot start without the answer, 2 if it changes the price or the date, 1 if other decisions depend on it. If part of a decision is settled, it loses the 3 points. These points are our own guess.
 
 **If the AI fails,** a second Gemini model is tried (3.5 Flash-Lite first, then 3.1 Flash-Lite). If that fails too, a word search takes over. It is clearly marked and confirms nothing. Your text never goes to another company.
+
+More detail: [how it works inside](docs/ARCHITECTURE.md).
 
 | Part | Files |
 |---|---|
@@ -91,15 +96,47 @@ We fixed two rules after the first run ([results then](evaluation/results-layers
 
 We used the practice requests to improve the rules and the AI instructions. The fresh ones were never used for changes. Requests without an AI answer are left out of the other rows. On the practice requests the backup model, Gemini 3.1 Flash-Lite, wrongly confirmed 2 of 204 (1.0%). Gemini 3.8 Flash was our first backup, but on the free plan all 20 requests failed. An AI assistant wrote all [requests and labels](evaluation/cases.py).
 
-**Automatic tests:** 84 for the checks and the server, 15 for the page's logic, 6 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
+**22 made-up client replies with the real AI:** none wrongly settled a decision. The app found 15 of 15 clear answers in the practice replies and 10 of 11 in the fresh ones. In the first run it was 9 of 13. [All results, and what is still wrong](docs/VALIDATION.md)
 
-## What is not done
+**Automatic tests:** 95 for the checks and the server, 19 for the page's logic, 7 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
 
-- **No freelancer has used it yet.** The five user sessions from our Round 1 plan are still open, so we cannot say that it saves time.
-- No requests from people outside the team, and no labels by two reviewers.
-- Groq as a second AI company was in our plan. We did not build it.
-- The word rules know common Tamil words in Latin letters, not all of them.
-- Irony and hidden meaning can still be read wrongly. Check before you send.
+## What we promised, and where it stands
+
+From our Round 1 plan (30 December 2026).
+
+| Promise | Status | Where to see it |
+|---|---|---|
+| Paste box beside the result, three labels with quotes | **Met** | The live app |
+| Quote check, word rules and a second check | **Met** | [`briefready/`](briefready) |
+| 12 decisions, five ranked questions, brief and checklist, copy buttons | **Met** | The live app |
+| Phone numbers and emails hidden before sending | **Met**, in the browser and on the server | [`mask_cases.json`](tests/mask_cases.json) |
+| A marked fallback when the AI is down | **Met** | [`basic.py`](briefready/basic.py) |
+| Improvement 1: paste the client's reply | **Met** | [Results](docs/VALIDATION.md#replies) |
+| Improvement 2: Tamil and English mixed | **Met** for common Tamil words in Latin letters | [`test_rules.py`](tests/test_rules.py) |
+| Improvement 3: logo and poster requests | **Met** | [`decisions.json`](briefready/decisions.json) |
+| After the event: the client answers on a link | **Built early** | [`link.ts`](src/lib/link.ts) |
+| After the event: a record of what changed | **Built early**, for replies | [`brief.ts`](src/lib/brief.ts) |
+| 2% or less wrongly Confirmed | **Met on made-up requests only** | [Validation](docs/VALIDATION.md) |
+| 90% of vague words caught, a result in under 15 seconds | **Met on made-up requests only** | [Validation](docs/VALIDATION.md) |
+| 40 requests from people outside the team, two reviewers | **Not done** | |
+| Five people try it, results published even if poor | **Not done yet** | [The sheet we will use](docs/USER_SESSIONS.md) |
+| Each person saves their own code under their own name | **Not met**: all commits come from one account | `git log` |
+| Groq as a second AI company | **Changed**: a second Gemini model instead, so the text never goes to another company | [`gemini.py`](briefready/gemini.py) |
+
+Irony and hidden meaning can still be read wrongly. Check before you send.
+
+## How it was built, stage by stage
+
+| Stage | When | What came out |
+|---|---|---|
+| 1 Plan | 29 to 30 Dec | 20 public requests read, 12 decisions chosen, screens drawn. No code |
+| 2 First version | 1 Jan | All checks, 12 decisions, questions, replies, logos and posters, and a word-search fallback |
+| 3 First run on the real AI | 1 Jan | **2.8% wrongly Confirmed**, over our limit of 2%. 6 of 20 requests got no AI answer |
+| 4 Fixes | 1 Jan | 0.5% on the same requests, 0.8% on 12 fresh ones. A backup model that works |
+| 5 Live | 1 Jan | On Vercel. A slow spell at Google showed that our waits were too long, so we cut them |
+| 6 Client link and change record | 1 Jan | Two ideas from our "after the event" list |
+| 7 Replies on the real AI | 1 Jan | First run: nothing wrongly settled, but only 9 of 13 clear answers found. After fixes: 15 of 15, and 10 of 11 on 10 fresh replies |
+| 8 Real people | Open | Five user sessions |
 
 ## Privacy
 
@@ -128,6 +165,7 @@ npm run build && npm run e2e      # real browser, needs Chrome
 python evaluation/layers.py       # the 70 trap claims
 python evaluation/run_live.py practice   # the 20 requests with the real AI
 python evaluation/run_live.py fresh      # 12 more, never used for changes
+python evaluation/replies.py practice    # client replies; also: fresh
 ```
 
 **Deploy:** import the repository in Vercel, add `GEMINI_API_KEY` as an environment variable, and add one firewall rule: 5 requests a minute per IP address on `/api/review`.
@@ -136,4 +174,4 @@ python evaluation/run_live.py fresh      # 12 more, never used for changes
 
 S. Mitun, Darshan Seenivasakumar, Gururajan Giridharan and Arjhun V.K., Sri Krishna College of Engineering and Technology, Coimbatore. Made for BuildWithBold India 2026.
 
-**AI we used:** Claude Code wrote the code, the tests, the practice requests with their labels, and the slides, directed by the team. ChatGPT helped with the Round 1 plan. The app itself uses Google Gemini.
+**Tools we used:** Claude Code (AI coding assistant) wrote the code, the tests, the made-up requests with their right answers, the documents and the slides, directed by the team. ChatGPT helped with the Round 1 plan. The app itself uses Google Gemini.

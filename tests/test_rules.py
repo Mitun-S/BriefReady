@@ -85,3 +85,14 @@ def test_not_decided_yet_is_never_firm(kind):
     for f in KINDS[kind]["fields"]:
         line = f"{f['label']}: not decided yet"
         assert "unsure" in doubts(f["id"], "include", line, 0, len(line)), f["id"]
+
+
+@pytest.mark.parametrize("line,firm", [("Leave the blog out.", True), ("Please leave out the blog.", True), ("The blog can be left out for now.", True), ("Don't leave the blog out.", False), ("The blog is nice.", False)])
+def test_leaving_something_out_is_a_clear_no(line, firm):
+    a = line.index("blog")
+    assert ("not_refused" not in doubts("features", "exclude", line, a, a + 4)) == firm
+
+
+@pytest.mark.parametrize("text", ["₹30,000 at most", "Rs 30,000 or less", "30,000 rupees at the most", "₹30,000 or more"])
+def test_a_limit_after_the_amount_is_kept(text):
+    assert money(f"Budget: {text}").group().strip() == text
