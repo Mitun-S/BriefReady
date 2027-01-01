@@ -124,6 +124,7 @@ def test_tamil_and_english(field, sentence, quote, scope, settled):
 @pytest.mark.parametrize("heading,quote,scope,reason", [
     ("Not needed", "blog", "exclude", None), ("Not needed", "blog", "include", "refused"), ("Out of scope", "blog", "include", "refused"),
     ("Nice to have", "blog", "include", "unsure"), ("Phase 2", "blog", "include", "later"), ("Requirements", "blog", "include", None), ("", "blog", "include", None),
+    ("Exclusive features", "blog", "include", None), ("Future Tech Academy needs", "blog", "include", None), ("Future plans", "blog", "include", "later"), ("Exclusions", "blog", "exclude", None),
 ])
 def test_a_heading_counts_for_the_list_below_it(heading, quote, scope, reason):
     assert doubts("features", scope, quote, 0, len(quote), heading) == ([reason] if reason else [])

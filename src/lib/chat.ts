@@ -11,6 +11,9 @@ const STAMP = new RegExp(String.raw`^\s*(?:\[(?:${TIME},?\s*${DAY}|${DAY},?\s*${
 const NOTHING = /^(?:<[^>]*omitted>|(?:image|video|audio|sticker|gif|document|contact card) omitted|this message was deleted|you deleted this message|null)\.?$/i;
 const HIDDEN = /[\u200e\u200f\u202a-\u202e]/g;
 
+/** Chat lines with names and times, but other text comes first. We cannot tell who wrote that text. */
+export const halfChat = (text: string) => !readChat(text) && text.replace(HIDDEN, "").replace(/\u202f/g, " ").split(/\r?\n/).some((row) => /^[^:]{1,60}:/.test(STAMP.exec(row)?.[1] ?? ""));
+
 export function readChat(text: string): Chat | null {
   const lines: Chat["lines"] = [];
   let stamps = 0;

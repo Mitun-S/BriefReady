@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linesOf, readChat } from "../src/lib/chat.ts";
+import { halfChat, linesOf, readChat } from "../src/lib/chat.ts";
 
 const WEB = `[10:32 am, 28/12/2026] Ravi: Hi bro, need a website for my bike rental shop
 [10:33 am, 28/12/2026] Me: Sure, should it have online payment? I usually charge 25,000 rupees
@@ -21,6 +21,11 @@ test("Android and iPhone exports are read too", () => {
   assert.deepEqual(readChat(android), { speakers: ["+91 98765 43210"], lines: [{ who: "+91 98765 43210", text: "Need a logo: round" }] });
   const iphone = "\u200e[28/12/26, 10:32:15 AM] Asha: Need a poster\n\u200e[28/12/26, 10:33:01 AM] Me: Which size?\n[28/12/26, 10:34:00 AM] Asha: A3";
   assert.equal(linesOf(readChat(iphone)!, "Asha"), "Need a poster\nA3");
+});
+
+test("a chat copied from the middle of a message gets a warning", () => {
+  assert.equal(halfChat("need a site\n" + WEB), true);
+  for (const t of [WEB, "We need it by 28/12/2026, 10:30 am - sharp.", "28/12/2026, 10:30 am - Shop opening", "Budget: 20,000"]) assert.equal(halfChat(t), false, t);
 });
 
 test("normal text with a date or a colon is not a chat", () => {

@@ -35,7 +35,7 @@ w = lambda words: re.compile(r"(?<!\w)(?:" + words + r")(?!\w)", re.I)
 
 STYLE_VAGUE = w(r"modern|professional|clean|simple|basic|attractive|engaging|user[- ]friendly|intuitive|robust|high[- ]quality|"
                 r"nice|good|great|beautiful|stylish|elegant|sleek|premium|unique|creative|eye[- ]catching|cool|classy|trendy|fancy|"
-                r"good[- ]looking|stunning|colou?rful|vibrant|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma|achh?a|achh?i|accha|acchi|badhiya|sundar|mast")
+                r"good[- ]looking|stunning|colou?rful|vibrant|energetic|lively|youthful|fun|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma|achh?a|achh?i|accha|acchi|badhiya|sundar|mast")
 SPEED_VAGUE = w(r"asap|as soon as possible|quick(?:ly)?|fast|soon|urgent(?:ly)?|immediately|right away|at the earliest|earliest|"
                 r"no rush|seekiram(?:a)?|seekram|sikiram|seekirama|vegama|udane|udanadi|jaldi|jald|turant|fatafat") 
 TAMIL_SPEED = re.compile("சீக்கிரம்|விரைவ|உடனே|வேகம|जल्दी|तुरंत")
@@ -179,17 +179,20 @@ def money(text: str) -> re.Match | None:
     return WORD_MONEY.search(text)
 
 
-HEAD_NO = w(r"not (?:needed|required|included|wanted|necessary|in scope|now)|no need|don'?t (?:need|want)|do not (?:need|want)|out of scope|exclu\w+|avoid|without|skip|vendam|nahin? chahiye")
+HEAD_NO = w(r"not (?:needed|required|included|wanted|necessary|in scope|now)|no need|don'?t (?:need|want)|do not (?:need|want)|out of scope|exclude[sd]?|excluding|exclusions?|avoid|without|skip|vendam|nahin? chahiye")
 HEAD_MAYBE = w(r"nice[- ]to[- ]haves?|good[- ]to[- ]haves?|could[- ]haves?|optional(?:ly)?|ideas?|wish ?list|bonus|extras?|maybe|if (?:possible|time|budget)[\w ]*")
-HEAD_LATER = w(r"later|phase (?:2|two|ii|3|three)|(?:second|next) (?:phase|version)|version 2|v2|future|after launch|baad (?:mein|me)|appuram")
+HEAD_LATER = w(r"later|phase (?:2|two|ii|3|three)|(?:second|next) (?:phase|version)|version 2|v2|(?:in |for )?(?:the )?future|future (?:work|plans?|ideas?|features?|scope|additions?)|after launch|baad (?:mein|me)|appuram")
 HEAD_PAST = w(OLD_THING + r"|what we (?:have|had)|already have")
 HEAD_ASK = w(r"questions?|doubts?|to (?:discuss|decide)|not (?:decided|sure)|open points?")
+
+
+HEAD_NAME = re.compile(r"future (?!work|plan|idea|feature|scope|addition)\w+", re.I)  # "Future Tech Academy" is a name, not "later"
 
 
 def under(heading: str) -> str:
     """What a heading above a list, or a label in front of a colon, does to the words below it."""
     for name, pattern in (("refused", HEAD_NO), ("unsure", HEAD_MAYBE), ("later", HEAD_LATER), ("past", HEAD_PAST), ("question", HEAD_ASK)):
-        if pattern.search(heading):
+        if pattern.search(HEAD_NAME.sub("", heading)):
             return name
     return ""
 
