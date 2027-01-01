@@ -96,3 +96,25 @@ def test_leaving_something_out_is_a_clear_no(line, firm):
 @pytest.mark.parametrize("text", ["₹30,000 at most", "Rs 30,000 or less", "30,000 rupees at the most", "₹30,000 or more"])
 def test_a_limit_after_the_amount_is_kept(text):
     assert money(f"Budget: {text}").group().strip() == text
+
+
+# Improvement 2 from the Round 1 plan: Tamil and English mixed. The expected answers were written before the first run.
+@pytest.mark.parametrize("field,sentence,quote,scope,settled", [
+    ("deadline", "Website venum, seekiram.", "seekiram", "include", False),                          # quickly
+    ("deadline", "Site 15 January kulla venum.", "15 January kulla", "include", True),               # by 15 January
+    ("deadline", "Pongal ku munnadi ready aaganum.", "Pongal ku munnadi", "include", False),         # before Pongal, no date
+    ("deadline", "சீக்கிரம் வேண்டும்.", "சீக்கிரம்", "include", False),                                    # quickly, in Tamil letters
+    ("budget", "Pona site ₹15,000 aachu.", "₹15,000 aachu", "include", False),                       # the last site cost
+    ("budget", "Budget ₹35,000 mattum.", "₹35,000 mattum", "include", True),                         # only 35,000
+    ("budget", "Budget 20,000 rupees.", "20,000 rupees", "include", True),
+    ("budget", "Budget konjam kammi.", "konjam kammi", "include", False),                            # a bit low
+    ("features", "Login vendam.", "Login vendam", "include", False),                                 # no login wanted
+    ("features", "Login vendam.", "Login vendam", "exclude", True),
+    ("features", "Login vendam, contact form mattum podhum.", "contact form mattum podhum", "include", True),  # the no stays with login
+    ("features", "Online order option venum.", "Online order option venum", "include", True),
+    ("features", "Blog paakalam.", "Blog paakalam", "include", False),                               # a blog, we will see
+    ("features", "Blog appuram paathukalam.", "Blog appuram", "include", False),                     # a blog, later
+    ("features", "லாகின் வேண்டாம்.", "லாகின் வேண்டாம்", "include", False),                               # no login, in Tamil letters
+])
+def test_tamil_and_english(field, sentence, quote, scope, settled):
+    assert (why(field, sentence, quote, scope) == []) is settled, why(field, sentence, quote, scope)

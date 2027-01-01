@@ -172,6 +172,12 @@ const tests = {
     await check(p, "Website");
     assert.match(await p.textContent("[role=alert]"), /very short/);
     await p.click("text=Edit message");
+    const long = "We need a website with a contact form. ".repeat(110) + "Our budget is ₹30,000.";
+    await p.fill("#message", "");
+    await p.evaluate((t) => { document.querySelector("#message").focus(); document.execCommand("insertText", false, t); }, long);
+    assert.equal(await p.inputValue("#message"), long, "a long message is never cut in silence");
+    assert.match(await p.textContent("form [role=alert]"), /too long. Nothing was cut/);
+    assert.ok(await p.isDisabled("text=Preview what will be sent"));
     await check(p, "What is the capital of France please");
     await p.waitForSelector("text=does not look like a request");
     await p.click("text=Edit message");

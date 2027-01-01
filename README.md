@@ -147,7 +147,7 @@ From our Round 1 plan (30 December 2026).
 | Phone numbers and emails hidden before sending | **Met**, in the browser and on the server | [`mask_cases.json`](tests/mask_cases.json) |
 | A marked fallback when the AI is down | **Met** | [`basic.py`](briefready/basic.py) |
 | Improvement 1: paste the client's reply | **Met** | [Results](docs/VALIDATION.md#replies) |
-| Improvement 2: Tamil and English mixed | **Met** for common Tamil words in Latin letters | [`test_rules.py`](tests/test_rules.py) |
+| Improvement 2: Tamil and English mixed | **Met** for common Tamil words, with the 15 tests we promised | [`test_rules.py`](tests/test_rules.py) |
 | Improvement 3: logo and poster requests | **Met** | [`decisions.json`](briefready/decisions.json) |
 | After the event: the client answers on a link | **Built early** | [`link.ts`](src/lib/link.ts) |
 | After the event: a record of what changed | **Built early**, for replies | [`brief.ts`](src/lib/brief.ts) |
@@ -156,6 +156,8 @@ From our Round 1 plan (30 December 2026).
 | 40 requests from people outside the team, two reviewers | **Not done** | |
 | Five people try it, results published even if poor | **Not done yet** | [The sheet we will use](docs/USER_SESSIONS.md) |
 | Each person saves their own code under their own name | **Not met**: all commits come from one account | `git log` |
+| Up to 10,000 letters in one message | **Changed** to 4,000, to save free AI calls. The page warns, and never cuts text | [`Ask.tsx`](src/Ask.tsx) |
+| The user can change any label | **Changed**: a label can only go down. Typed answers show "added by you" | [`Workspace.tsx`](src/Workspace.tsx) |
 | Groq as a second AI company | **Changed**: a second Gemini model instead, so the text never goes to another company | [`gemini.py`](briefready/gemini.py) |
 
 ## How it was built, stage by stage

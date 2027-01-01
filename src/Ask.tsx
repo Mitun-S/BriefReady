@@ -4,7 +4,10 @@ import { SAMPLES } from "./samples.ts";
 import { countHidden, mask } from "./lib/mask.ts";
 import type { Kind } from "./lib/types.ts";
 
-const MAX = 4000;
+export const MAX = 4000;
+/** Nothing is cut in silence. A lost last line could be the budget. */
+export const TooLong = ({ text }: { text: string }) => text.length > MAX
+  ? <p className="alert" role="alert">This is {(text.length - MAX).toLocaleString("en-IN")} characters too long. Nothing was cut. Please keep only the part about the project, and paste the rest later as a reply.</p> : null;
 
 export function Consent({ ok, setOk }: { ok: boolean; setOk: (v: boolean) => void }) {
   return (
@@ -67,12 +70,13 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
         {!preview ? (
           <form onSubmit={(e) => { e.preventDefault(); show(true); }}>
             <label htmlFor="message"><h2>The client's message</h2></label>
-            <textarea id="message" rows={9} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the WhatsApp message or email here. English, or Tamil and English mixed." aria-describedby="count" />
+            <textarea id="message" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the WhatsApp message or email here. English, or Tamil and English mixed." aria-describedby="count" />
             <div className="row spread">
               <p className="samples"><span>Try a made-up one:</span>{SAMPLES.map((s) => <button type="button" key={s.name} className="link" onClick={() => setText(s.text)}>{s.name}</button>)}</p>
               <p id="count" className="mute">{text.length.toLocaleString("en-IN")} of 4,000</p>
             </div>
-            <button className="main" disabled={!text.trim()}>Preview what will be sent</button>
+            <TooLong text={text} />
+            <button className="main" disabled={!text.trim() || text.length > MAX}>Preview what will be sent</button>
           </form>
         ) : (
           <section>
