@@ -35,7 +35,7 @@ w = lambda words: re.compile(r"(?<!\w)(?:" + words + r")(?!\w)", re.I)
 
 STYLE_VAGUE = w(r"modern|professional|clean|simple|basic|attractive|engaging|user[- ]friendly|intuitive|robust|high[- ]quality|"
                 r"nice|good|great|beautiful|stylish|elegant|sleek|premium|unique|creative|eye[- ]catching|cool|classy|trendy|fancy|"
-                r"good[- ]looking|stunning|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma")
+                r"good[- ]looking|stunning|colou?rful|vibrant|minimal(?:ist)?|impressive|catchy|super|best|awesome|nalla|azhaga(?:na)?|semma")
 SPEED_VAGUE = w(r"asap|as soon as possible|quick(?:ly)?|fast|soon|urgent(?:ly)?|immediately|right away|at the earliest|earliest|"
                 r"no rush|seekiram(?:a)?|seekram|sikiram|seekirama|vegama|udane|udanadi") 
 TAMIL_SPEED = re.compile("சீக்கிரம்|விரைவ|உடனே|வேகம")
@@ -91,7 +91,7 @@ MONEY = re.compile(
     rf"(?P<c1>{CURRENCY}\s*)?(?P<n>{AMOUNT})(?P<u1>\s*{UNIT}\b)?(?P<r>\s*(?:-|–|to|and|or)\s*(?:{CURRENCY}\s*)?{AMOUNT}(?:\s*{UNIT}\b)?)?(?P<c2>\s*{CURRENCY}(?!\w))?(?P<t>\s*(?:max(?:imum)?|only)\b)?", re.I)
 WORD_MONEY = re.compile(rf"(?<!\w)(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|half a)\s+(?:thousand|lakhs?|hundred)(?:\s+{CURRENCY})?(?!\w)", re.I)
 COLOURS = (r"red|blue|green|yellow|orange|purple|violet|pink|brown|black|white|gr[ae]y|gold(?:en)?|silver|maroon|navy|teal|cream|beige|turquoise|"
-           r"dark|light|pastel|neon|bright|colou?r(?:s|ful)?")
+           r"dark|light|pastel|neon|bright")
 CONCRETE_STYLE = re.compile(rf"(?<!\w)(?:{COLOURS}|fonts?|photos?|images?|pictures?|illustrations?|video|logo|full[- ]width|large|big|one column|grid|handwritten|hand[- ]drawn|cartoon|"
                             rf"serif|white ?space|animations?|flat|3d|vintage|retro|traditional|kolam)(?!\w)|https?://|www\.|\w+\.(?:com|in|org|net|co)\b", re.I)
 LIKE_NAMED = re.compile(r"(?<!\w)(?:[Ll]ike|[Ss]imilar to|[Ss]ame as)\s+(?:the\s+)?[A-Z]\w+")
@@ -154,6 +154,18 @@ def date_problem(text: str) -> str | None:
     if SPEED_VAGUE.search(text) or TAMIL_SPEED.search(text):
         return "event_date" if EVENT.search(text) else "vague"
     return "event_date" if EVENT.search(text) else "no_date"
+
+
+def date_phrase(quote: str) -> str:
+    """Only the date with its 'by' or 'within', not the whole sentence."""
+    found = [m for p in (DAY_MONTH, ISO_DATE, NUMERIC_DATE, CALENDAR) for m in p.finditer(quote)]
+    if not found:
+        return quote
+    a, b = min(m.start() for m in found), max(m.end() for m in found)
+    lead = re.search(r"(?:(?:no later than|not later than|by|before|within|on|in|until|till|around|about|after|from|between|at the)\s+)*(?:the\s+)?"
+                     rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\s+{MONTH})?\s*(?:-|–|to|or|and|&)\s*)?$", quote[:a], re.I)
+    tail = re.match(r",?\s*(?:19|20)\d\d(?!\d)|\s+kulla(?!\w)", quote[b:])
+    return quote[lead.start():b + (tail.end() if tail else 0)].strip(" ,")
 
 
 def money(text: str) -> re.Match | None:

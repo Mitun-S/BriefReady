@@ -45,5 +45,39 @@
    "rules_said": "confirmed",
    "reasons": []
   }
+ ],
+ "with_second_ai_check": {
+  "claims": 70,
+  "should_be_confirmed": 24,
+  "shown_as_confirmed": 21,
+  "correctly_confirmed": 21,
+  "wrongly_confirmed": 0,
+  "missed": 3,
+  "invented_quotes_dropped": 5,
+  "model": "gemini-3.5-flash-lite",
+  "failed_calls": 2
+ },
+ "second_ai_check_got_wrong": [
+  {
+   "message": "We can spend up to ₹20,000.",
+   "field": "budget",
+   "quote": "We can spend up to ₹20,000",
+   "right": "confirmed",
+   "said": "failed"
+  },
+  {
+   "message": "We need a booking form and a photo gallery.",
+   "field": "features",
+   "quote": "a booking form",
+   "right": "confirmed",
+   "said": "failed"
+  },
+  {
+   "message": "We need Home, About and Contact pages.",
+   "field": "pages",
+   "quote": "Home, About and Contact pages",
+   "right": "confirmed",
+   "said": "unclear"
+  }
  ]
 }

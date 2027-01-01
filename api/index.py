@@ -67,11 +67,12 @@ def review_route(body: ReviewRequest, request: Request):
     if body.mode == "ai" and not body.consent:
         return fail(400, "no_consent")
     began = time.monotonic()
+    ai = Gemini() if body.mode == "ai" else None
     try:
-        result = review(body, Gemini() if body.mode == "ai" else None)
+        result = review(body, ai)
     except Exception as error:  # the type only: the text of an error can hold the message
         log.error("review failed type=%s", type(error).__name__)
         return fail(500, "server")
-    log.warning("review outcome=%s mode=%s ai_error=%s ms=%d", result["outcome"], result.get("mode"), result.get("ai_error"), (time.monotonic() - began) * 1000)
+    log.warning("review outcome=%s mode=%s ai_error=%s tries=%s ms=%d", result["outcome"], result.get("mode"), result.get("ai_error"), ai.tries if ai else [], (time.monotonic() - began) * 1000)
     result["reason_texts"] = REASONS
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

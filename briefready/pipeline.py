@@ -11,6 +11,7 @@ from .schema import FIELDS, KINDS, Claim, RawClaim, ReviewRequest
 from .text import Sentence, locate, mask, split_sentences, utf16
 
 SINGLE = {"deadline", "budget", "approver"}
+CUES = {"deadline": basic.DATE_CUE, "budget": basic.MONEY_CUE}
 # A firm answer elsewhere settles these doubts. The others stay open until the client answers.
 SETTLED_BY_ANSWER = {"vague", "no_date", "event_date", "past", "other_project", "no_amount", "partial_date", "second_check", "basic", "no_currency", "ambiguous_date", "impossible_date"}
 
@@ -32,8 +33,8 @@ def _value(field: str, raw: RawClaim, sentence: str, start: int, end: int) -> st
             return found.group().strip(" ,")
     source = quote
     value = raw.value.strip()
-    if field in ("deadline",):
-        return quote
+    if field == "deadline":
+        return rules.date_phrase(quote)
     if field not in DELIVERABLE_FIELDS and rules.is_negative(sentence, start, end) and not rules.NEGATION.search(value):
         a, b = clause(sentence, start, end)
         return sentence[a:b].strip(" ,")
@@ -136,6 +137,12 @@ def compare(claims: list[Claim]) -> None:
         group = [c for c in claims if c.field == field and c.status != "resolved"]
         firm = [c for c in group if c.status == "confirmed"]
         clash = []
+        if field in CUES:  # "by 5 March. Actually no, by 20 February": show both and ask
+            for c in group:
+                if c.reasons == ["second_check"] and _numbers(c.value) and CUES[field].search(c.quote):
+                    for f in firm:
+                        if f.entry == c.entry and _numbers(f.value) != _numbers(c.value):
+                            clash += [c, f]
         for i, a in enumerate(firm):
             for b in firm[i + 1:]:
                 if field in SINGLE:

@@ -8,7 +8,7 @@ import httpx
 from .schema import ALL_FIELDS, KINDS
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",") if m.strip()]
+MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",") if m.strip()]
 
 
 class AIError(Exception):
@@ -96,6 +96,7 @@ class Gemini:
         self.client = client or httpx.Client()
         self.stop_at = time.monotonic() + seconds
         self.used = ""
+        self.tries: list[str] = []  # model, answer code and time. Never any text.
 
     def _ask(self, system: str, data: dict, schema: dict) -> dict:
         if not self.key:
@@ -112,11 +113,14 @@ class Gemini:
             left = self.stop_at - time.monotonic()
             if left < 3:
                 break
+            began = time.monotonic()
             try:
-                answer = self.client.post(URL.format(model), json=body, headers={"x-goog-api-key": self.key}, timeout=min(25, left))
-            except httpx.HTTPError:
+                answer = self.client.post(URL.format(model), json=body, headers={"x-goog-api-key": self.key}, timeout=min(15, left))
+            except httpx.HTTPError as error:
+                self.tries.append(f"{model} {type(error).__name__} {time.monotonic() - began:.1f}s")
                 problem = "down"
                 continue
+            self.tries.append(f"{model} {answer.status_code} {time.monotonic() - began:.1f}s")
             if answer.status_code != 200:
                 problem = "busy" if answer.status_code in (429, 503) else "down"
                 continue

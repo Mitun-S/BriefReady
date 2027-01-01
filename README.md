@@ -53,7 +53,7 @@ flowchart LR
 
 **Question order:** 3 points if work cannot start without the answer, 2 if it changes the price or the date, 1 if other decisions depend on it. If part of a decision is settled, it loses the 3 points. These points are our own guess.
 
-**If the AI fails,** a second Gemini model is tried. If that fails too, a word search takes over. It is clearly marked and confirms nothing. Your text never goes to another company.
+**If the AI fails,** a second Gemini model is tried (3.5 Flash-Lite first, then 3.1 Flash-Lite). If that fails too, a word search takes over. It is clearly marked and confirms nothing. Your text never goes to another company.
 
 | Part | Files |
 |---|---|
@@ -70,16 +70,28 @@ flowchart LR
 |---|---:|---:|
 | Is the quote in the message? | 41 | 24 |
 | + our word rules, first run | 5 | 24 |
-| + our word rules, now | **3** | **24** |
+| + our word rules, now | 3 | 24 |
+| + the second AI check | **0** | **21** |
 
-We fixed two rules after the first run ([results then](evaluation/results-layers-first-run.json), [now](evaluation/results-layers.json)). The last three need meaning, such as "Our turnover is ₹12 lakh a year". That is the second AI check's job.
+We fixed two rules after the first run ([results then](evaluation/results-layers-first-run.json), [now](evaluation/results-layers.json)). The last three needed meaning, such as "Our turnover is ₹12 lakh a year", and the second AI check stopped them. It also held back three good claims, two of them because Google gave no answer. Those become questions, not promises.
 
 > An AI assistant wrote these claims and their labels together with the rules, and no second person has checked them. This shows what each layer adds. It is **not** an accuracy rate for real clients.
 
-<!--LIVE-RESULTS-->
-**20 practice requests** with labels are in [`evaluation/cases.py`](evaluation/cases.py). The run with the real AI is still to do.
+**32 made-up requests with the real AI** (Gemini 3.5 Flash-Lite, free plan):
 
-**Automatic tests:** 72 for the checks and the server, 15 for the page's logic, 6 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
+| | Practice, first run | Practice, now | Fresh |
+|---|---:|---:|---:|
+| Requests | 20 | 20 | 12 |
+| **Wrongly Confirmed** (target: 2% or less) | 4 of 144 (2.8%) | 1 of 216 (0.5%) | 1 of 132 (0.8%) |
+| Facts found | 27 of 28 | 38 of 39 | 25 of 29 |
+| Vague words caught | 9 of 9 | 12 of 12 | 5 of 5 |
+| Unrelated texts stopped | 2 of 2 | 2 of 2 | 1 of 1 |
+| Seconds for 9 in 10 requests (target: under 15) | 9.1 | 7.5 | 4.0 |
+| Requests without an AI answer | 6 | 0 | 0 |
+
+We used the practice requests to improve the rules and the AI instructions. The fresh ones were never used for changes. Requests without an AI answer are left out of the other rows. On the practice requests the backup model, Gemini 3.1 Flash-Lite, wrongly confirmed 2 of 204 (1.0%). Gemini 3.8 Flash was our first backup, but on the free plan all 20 requests failed. An AI assistant wrote all [requests and labels](evaluation/cases.py).
+
+**Automatic tests:** 83 for the checks and the server, 15 for the page's logic, 6 full runs in a real browser. In these tests a stand-in plays Google, so they are free and repeatable.
 
 ## What is not done
 
@@ -112,9 +124,10 @@ Copy `.env.example` to `.env.local` and add a free key from [Google AI Studio](h
 ```bash
 python -m pytest                  # checks and server
 npm test                          # page logic
-npm run e2e                       # real browser, needs Chrome
+npm run build && npm run e2e      # real browser, needs Chrome
 python evaluation/layers.py       # the 70 trap claims
-python evaluation/run_live.py     # the 20 requests with the real AI
+python evaluation/run_live.py practice   # the 20 requests with the real AI
+python evaluation/run_live.py fresh      # 12 more, never used for changes
 ```
 
 **Deploy:** import the repository in Vercel, add `GEMINI_API_KEY` as an environment variable, and add one firewall rule: 5 requests a minute per IP address on `/api/review`.

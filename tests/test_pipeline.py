@@ -188,3 +188,30 @@ def test_poster_asks_for_size_and_files_but_not_hosting():
     r = run("Need a poster for our college fest by 12 January.", [raw("items", "poster", "S1", "a poster", "Poster"), raw("deadline", "12 January", "S1", "by 12 January")], kind="design", title="College fest poster")
     assert {"size", "filetype"} <= set(statuses(r, "missing")) and "hosting" not in r["statuses"]
     assert set(statuses(r, "confirmed")) == {"items", "deadline"}
+
+
+# Found by the first run with the real AI
+def test_a_correction_shows_both_dates():
+    m = "The website should go live by 5 March. Actually no, we need it by 20 February."
+    claims = [raw("deadline", "5 March", "S1", "The website should go live by 5 March"), raw("deadline", "20 February", "S2", "Actually no, we need it by 20 February")]
+    r = run(m, claims, verdict=lambda i: "no" if "5 March" in i["statement"] else "yes")
+    assert r["statuses"]["deadline"] == "unclear"
+    assert [(c["value"], "conflict" in c["reasons"]) for c in r["claims"]] == [("by 5 March", True), ("by 20 February", True)]
+
+
+@pytest.mark.parametrize("quote,value", [
+    ("The site must be live by 15 February 2027", "by 15 February 2027"), ("Need it in 5 days", "in 5 days"), ("January 30 kulla live aaganum", "January 30 kulla"),
+    ("no later than 20 January", "no later than 20 January"), ("10 to 15 January", "10 to 15 January"), ("Live between 10 and 15 January", "between 10 and 15 January"), ("It is 15 January", "15 January"), ("quickly, before the Pongal sale", "quickly, before the Pongal sale")])
+def test_the_brief_shows_the_date_and_not_the_whole_sentence(quote, value):
+    assert run(f"We need a website. {quote}.", [raw("deadline", "x", "S2", quote)])["claims"][0]["value"] == value
+
+
+def test_colourful_is_not_a_style_yet():
+    assert run("Poster for a fest. It should be colourful.", [raw("style", "colourful", "S2", "colourful")], kind="design")["statuses"]["style"] == "unclear"
+
+
+def test_a_correction_shows_both_dates_even_if_the_ai_lists_only_the_new_one():
+    m = "The website should go live by 5 March. Actually no, we need it by 20 February."
+    r = run(m, [raw("deadline", "20 February", "S2", "we need it by 20 February")], verdict=lambda i: "no" if "5 March" in i["statement"] else "yes")
+    assert r["statuses"]["deadline"] == "unclear"
+    assert sorted(c["value"] for c in r["claims"]) == ["by 20 February", "by 5 March"]

@@ -3,7 +3,7 @@
     "label": "Website",
     "noun": "site",
     "fields": [
-      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "what the site must achieve for the client, such as more orders or enquiries"},
+      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "a result the client says the site must bring, such as more orders or easier booking. The kind of business or the kind of site is not a goal"},
       {"id": "audience", "group": "Purpose", "label": "Audience", "blocks": 0, "price": 0, "depends": 1, "means": "who will visit or use the site"},
       {"id": "pages", "group": "Scope", "label": "Pages", "blocks": 3, "price": 2, "depends": 0, "means": "page names or the number of pages"},
       {"id": "features", "group": "Scope", "label": "Features", "blocks": 3, "price": 2, "depends": 1, "means": "something the site must do, such as a form, shop, search, booking or login"},
@@ -21,7 +21,7 @@
     "label": "Logo or poster",
     "noun": "design",
     "fields": [
-      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "what the design must achieve, such as bringing people to an event"},
+      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "a result the client says the design must bring, such as more people at an event. The kind of business or the kind of design is not a goal"},
       {"id": "audience", "group": "Purpose", "label": "Audience", "blocks": 0, "price": 0, "depends": 1, "means": "who will see the design"},
       {"id": "items", "group": "Scope", "label": "Items to design", "blocks": 3, "price": 2, "depends": 1, "means": "which pieces are needed and how many, such as one logo and two posters"},
       {"id": "size", "group": "Scope", "label": "Size", "blocks": 3, "price": 2, "depends": 0, "means": "dimensions or paper size, such as A3 or 1080 by 1080 pixels"},

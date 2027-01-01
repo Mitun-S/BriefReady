@@ -88,7 +88,8 @@ def other_values(sentences: list[Sentence], claims: list[dict]) -> list[dict]:
         for s in sentences:
             m = find(s.text)
             if m and s.id not in used and cue.search(s.text):
-                out.append(_claim(field, s, m))
+                whole = s.text.strip(" .!")  # the cue word, such as "by", must stay in the quote
+                out.append({**_claim(field, s, m), "quote": whole, "value": whole})
     return out
 
 

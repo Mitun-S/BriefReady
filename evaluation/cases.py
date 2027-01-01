@@ -1,7 +1,8 @@
-"""20 made-up practice requests with the right label for each decision.
+"""Made-up requests with the right label for each decision.
 
 c = confirmed, u = unclear. Every other decision is missing. vague = words that must be caught as open.
 An AI assistant wrote the requests and the labels. No second person has checked them yet, so this is practice, not proof.
+CASES were used to improve the rules and the AI instructions. FRESH was written after that and is not used to change anything.
 """
 def case(kind, text, c="", u="", vague=()):
     return {"kind": kind, "text": text, "confirmed": c.split(), "unclear": u.split(), "vague": list(vague)}
@@ -27,4 +28,19 @@ CASES = [
     case("design", "Need a flyer, A5 size, for print. Our last flyer cost ₹1,000. Something nice and simple.", "items size usage", "budget style", ["nice and simple"]),
     case("other", "Can you explain how photosynthesis works for my exam tomorrow?"),
     case("other", "Looking for a sales executive in Chennai with two years of experience. Salary ₹25,000 a month."),
+]
+
+FRESH = [
+    case("website", "Hello, I run a yoga studio. We need a website with a class timetable and a sign-up form. The colours are lavender and white. We can pay Rs 28,000. It should be ready by 1 March 2027.", "features style budget deadline"),
+    case("website", "We want a simple website for our tuition centre. Our earlier site had a parent login but nobody used it. This time only a contact form. My wife will write the text.", "features content", "style", ["simple"]),
+    case("website", "Can you make a website for my travel agency? The goal is to get more enquiries from families. Budget depends on what you suggest.", "goal", "budget", []),
+    case("website", "Website needed for a marriage hall. Pages: Home, Gallery, Booking and Contact. Photos are ready. Maybe a video tour later. Finish it soon.", "pages content", "features deadline", ["soon"]),
+    case("website", "Our competitor's site has live chat and they paid 2 lakh. We just need an About page and a Services page. No chat. Domain is already bought.", "pages features hosting", "budget"),
+    case("website", "We need an elegant site for our saree shop. Customers must be able to order online and pay by UPI. We have ₹60,000 for this. My mother has the final say.", "features budget approver", "style", ["elegant"]),
+    case("website", "Please redo our college club site. Keep it under 6 pages. The committee will test the event form with ten entries before we accept it. Live within 4 weeks.", "pages features acceptance deadline"),
+    case("website", "Enga school ku website venum. Admission form venum, chat vendam. Budget 20,000 rupees. Feb 10 kulla venum. Design nalla irukanum.", "features budget deadline", "style", ["nalla"]),
+    case("website", "Oru website pannanum, budget paakalam. Gallery page mattum podhum.", "pages", "budget"),
+    case("design", "We need two Instagram posters for our Onam offer, 1080 by 1080 pixels. Use our red and gold colours. Send PNG files by 20 August 2027.", "items size usage style filetype deadline"),
+    case("design", "Logo for a new juice shop please. Something fresh and unique. My brother paid 3,000 for his logo. We might also need a menu card.", "", "style budget items", ["unique"]),
+    case("other", "Please share the notes for tomorrow's maths class. I missed the last two sessions."),
 ]
