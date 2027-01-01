@@ -107,6 +107,42 @@ const tests = {
     assert.match(await p.textContent(".review .paper"), /Reply 1We can spend ₹25,000/);
     return p;
   },
+  async "the client answers on a link, and only those answers count"() {
+    const p = await page();
+    await check(p, BAKERY);
+    await p.waitForSelector(".decision");
+    const link = await copied(p, "Copy answer link");
+    const client = await page({ width: 360, height: 740 });
+    const calls = [];
+    client.on("request", (r) => calls.push(r.url()));
+    await client.goto("about:blank");
+    await client.goto(link);
+    await client.waitForSelector(".answer");
+    assert.equal(await client.locator(".answer textarea").count(), 5);
+    assert.ok(await fits(client), "client page fits");
+    assert.ok(await client.isDisabled("text=Copy my reply"));
+    await client.fill("#a-budget", "We can spend ₹25,000.");
+    await client.check(".questions li:nth-child(2) input");
+    await client.screenshot({ path: `${shots}/client.png`, fullPage: true });
+    const reply = await copied(client, "Copy my reply");
+    assert.equal(reply, "Budget: We can spend ₹25,000.\nDeadline: not decided yet");
+    assert.ok(calls.every((u) => !u.includes("/api/")), "the client page calls no server route");
+    assert.ok(calls.every((u) => !new URL(u).pathname.includes("answer") && !u.split("#")[0].includes(link.split("=")[1])), "the questions are not in any request");
+    assert.deepEqual(client.errors, []);
+    await p.fill("#reply", reply);
+    await p.check(".reply .consent input");
+    await p.click("text=Check the reply");
+    await p.waitForSelector(".changes");
+    assert.equal(await p.textContent("#d-budget .tag"), "Confirmed");
+    assert.equal(await p.textContent("#d-deadline .tag"), "Unclear");
+    assert.match(await p.textContent(".changes"), /Budget: Unclear: “Our last site cost 20,000” → ₹25,000/);
+    assert.match(await copied(p, "Copy changes"), /WHAT CHANGED: Bakery website/);
+    await p.locator(".outputs").screenshot({ path: `${shots}/changes.png` });
+    await client.goto("about:blank");
+    await client.goto(link.slice(0, -20));
+    await client.waitForSelector("text=This link is not complete");
+    return p;
+  },
   async "AI trouble, unrelated text and short text"() {
     const p = await page();
     await check(p, "Website");

@@ -42,6 +42,17 @@ export interface Review {
   reason_texts: Record<string, string>;
 }
 
+/** What one reply did to one decision. */
+export interface Change {
+  reply: number;
+  date: string;
+  field: string;
+  label: string;
+  before: string;
+  after: string;
+  quote: string;
+}
+
 /** Everything the page knows about one project. It lives in the browser only. */
 export interface Project {
   kind: Kind;
@@ -55,4 +66,6 @@ export interface Project {
   questions: Record<string, string>;
   skipped: string[];
   reasonTexts: Record<string, string>;
+  /** Missing in drafts saved before this existed. */
+  history?: Change[];
 }

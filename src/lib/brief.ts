@@ -1,5 +1,5 @@
 import kinds from "../../briefready/decisions.json" with { type: "json" };
-import type { Claim, Field, Kind, Project, Status } from "./types.ts";
+import type { Change, Claim, Field, Kind, Project, Status } from "./types.ts";
 
 export const KINDS = kinds as Record<Kind, { label: string; noun: string; fields: Field[] }>;
 export const DELIVERABLE_FIELDS = ["pages", "features", "items"];
@@ -193,4 +193,30 @@ export function questionsToText(p: Project): string {
   if (!list.length) return "";
   const many = list.length === 1 ? "one short question" : `${list.length} short questions`;
   return [`Hi! Before I give you a price, I have ${many} about the project (${p.title}):`, "", ...list.map((q, i) => `${i + 1}. ${q.text}`), "", "Short answers are fine. Thank you!"].join("\n");
+}
+
+/** What a reader of the change record needs to see for one decision. */
+function stand(p: Project, l: BriefLine): string {
+  if (l.status === "missing") return "No answer";
+  if (l.status === "added") return `${l.text} (typed by the freelancer)`;
+  if (l.status === "confirmed") return l.text;
+  const open = unique(live(p, l.field.id).filter((c) => c.status === "unclear").map((c) => `“${c.quote}”`));
+  return `Unclear: ${open.join(" and ")}`;
+}
+
+/** Only the decisions that this reply changed. */
+export function changes(before: Project, after: Project, date: string): Change[] {
+  const reply = after.entries.length - 1;
+  const old = briefLines(before);
+  return briefLines(after).flatMap((l, i) => {
+    const [a, b] = [stand(before, old[i]), stand(after, l)];
+    if (a === b) return [];
+    const quote = unique(after.claims.filter((c) => c.field === l.field.id && c.entry === reply && c.status !== "resolved").map((c) => c.quote)).join(" / ");
+    return [{ reply, date, field: l.field.id, label: l.field.label, before: a, after: b, quote }];
+  });
+}
+
+export function historyToText(p: Project): string {
+  const rows = (p.history ?? []).map((h) => `Reply ${h.reply}, ${h.date}. ${h.label}: ${h.before} → ${h.after}${h.quote ? `\n   Client: “${h.quote}”` : ""}`);
+  return rows.length ? [`WHAT CHANGED: ${p.title}`, "", ...rows].join("\n") : "";
 }

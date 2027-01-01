@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { toProject, withReply } from "../src/lib/api.ts";
-import { ask, briefLines, briefToText, checklistToText, chosen, counts, deliverables, KINDS, questions, questionsToText, score, statusOf } from "../src/lib/brief.ts";
+import { ask, briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, historyToText, KINDS, questions, questionsToText, score, statusOf } from "../src/lib/brief.ts";
+import { answerLink, readLink, replyText, START } from "../src/lib/link.ts";
 import { countHidden, mask } from "../src/lib/mask.ts";
 import type { Claim, Project, Review } from "../src/lib/types.ts";
 
@@ -106,4 +107,41 @@ test("a poster project never asks about hosting", () => {
   assert.match(all, /A3/);
   assert.match(all, /PNG/);
   assert.doesNotMatch(all, /hosting|domain/);
+});
+
+const hashOf = (p: Project) => new URL(answerLink(p, "https://x.test/?a=1#old")).hash;
+const pack = (data: unknown) => START + Buffer.from(JSON.stringify(data)).toString("base64url");
+
+test("an answer link carries the chosen questions, also in Tamil and with emoji", () => {
+  const p = { ...bakery(), title: "பேக்கரி 🍰", questions: { goal: "உங்கள் <b>இலக்கு</b> என்ன? 🎂" } };
+  const back = readLink(hashOf(p))!;
+  assert.equal(back.title, "பேக்கரி 🍰");
+  assert.deepEqual(back.questions.map((q) => [q.field, q.text]), chosen(p).map((q) => [q.field.id, q.text]));
+  assert.equal(new URL(answerLink(p, "https://x.test/?a=1#old")).search, "?a=1");
+  assert.equal(answerLink({ ...p, skipped: KINDS.website.fields.map((f) => f.id) }, "https://x.test/"), "");
+});
+
+test("a broken or changed link opens nothing", () => {
+  const good = [1, "website", "T", [["goal", "Why?"]]];
+  assert.ok(readLink(pack(good)));
+  const bad = [[2, "website", "T", [["goal", "Why?"]]], [1, "__proto__", "T", [["goal", "Why?"]]], [1, "website", "T".repeat(61), [["goal", "Why?"]]], [1, "website", "T", []],
+    [1, "website", "T", [["password", "Your password?"]]], [1, "website", "T", [["goal", "a"], ["goal", "b"]]], [1, "website", "T", [["goal", "x".repeat(501)]]], [1, "website", "T", [["goal", 5]]], null, {}];
+  for (const b of bad) assert.equal(readLink(pack(b)), null, JSON.stringify(b)?.slice(0, 60));
+  for (const h of ["", "#answer=", "#answer=%%%", hashOf(bakery()).slice(0, -9), START + "A".repeat(20_000)]) assert.equal(readLink(h), null);
+});
+
+test("the client's reply names each decision and leaves empty answers out", () => {
+  const asked = readLink(hashOf(bakery()))!;
+  assert.equal(replyText(asked, { budget: " ₹25,000 for this site \n", goal: "More orders.\nAlso calls\nand visits", style: "  " }, { deadline: true }),
+    "Budget: ₹25,000 for this site\nDeadline: not decided yet\nGoal: More orders. Also calls; and visits");
+});
+
+test("the change record lists only what the reply changed", () => {
+  const before = bakery();
+  const claims = before.claims.map((c) => (c.field === "budget" ? { ...c, status: "resolved" as const } : c));
+  const after = { ...before, entries: [...before.entries, "We can spend ₹25,000. Logo: maybe."], claims: [...claims, claim({ value: "₹25,000", quote: "₹25,000", entry: 1 })] };
+  const made = changes(before, after, "1 January 2027");
+  assert.deepEqual(made, [{ reply: 1, date: "1 January 2027", field: "budget", label: "Budget", before: "Unclear: “Our last site cost 20,000”", after: "₹25,000", quote: "₹25,000" }]);
+  assert.match(historyToText({ ...after, history: made }), /Reply 1, 1 January 2027\. Budget: Unclear.*→ ₹25,000\n {3}Client: “₹25,000”/);
+  assert.equal(historyToText(before), "");
 });

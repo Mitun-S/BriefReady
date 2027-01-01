@@ -2,7 +2,9 @@ import { useMemo, useRef, useState } from "react";
 import type { Health, Run } from "./App.tsx";
 import { Consent, Waiting } from "./Ask.tsx";
 import { sendReview, withReply } from "./lib/api.ts";
-import { briefLines, briefToText, checklistToText, chosen, counts, deliverables, fieldsOf, live, nameOf, questions, questionsToText, statusOf, TBC, TOP } from "./lib/brief.ts";
+import { briefLines, briefToText, changes, checklistToText, chosen, counts, deliverables, fieldsOf, historyToText, live, nameOf, questions, questionsToText, statusOf, TBC, TOP } from "./lib/brief.ts";
+import { copy } from "./lib/copy.ts";
+import { answerLink } from "./lib/link.ts";
 import { mask } from "./lib/mask.ts";
 import type { Claim, Field, Project, Status } from "./lib/types.ts";
 
@@ -13,21 +15,6 @@ const AI_TROUBLE: Record<string, string> = {
   bad_answer: "Google Gemini gave an answer we could not read.",
   not_configured: "The AI check is not set up on this server.",
 };
-
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const box = document.createElement("textarea");
-    box.value = text;
-    document.body.append(box);
-    box.select();
-    const ok = document.execCommand("copy");
-    box.remove();
-    return ok;
-  }
-}
 
 /** The message with every quoted part marked. Plain text only, so nothing in it can run. */
 function Message({ text, claims, picked, onPick }: { text: string; claims: Claim[]; picked: string; onPick: (field: string) => void }) {
@@ -206,6 +193,15 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
                   <label>We both agree it is done when<input value={project.doneWhen[d.key] ?? ""} maxLength={200} placeholder="To be confirmed" onChange={(e) => change({ doneWhen: { ...project.doneWhen, [d.key]: e.target.value } })} /></label></div></li>
               ))}</ul>
             ) : <p className="mute">Nothing is confirmed yet, so there is nothing to promise.</p>}
+            {!!project.history?.length && (
+              <section aria-labelledby="changed">
+                <div className="row spread"><h2 id="changed">What the replies changed</h2><button type="button" className="link" onClick={() => put("Change record", historyToText(project))}>Copy changes</button></div>
+                <ul className="changes">{project.history.map((h) => (
+                  <li key={`${h.reply}-${h.field}`}><p className="mute small">Reply {h.reply}, {h.date}</p>
+                    <p><b>{h.label}:</b> <s>{h.before}</s> → {h.after}</p>{h.quote && <p className="mute">Client: <q>{h.quote}</q></p>}</li>
+                ))}</ul>
+              </section>
+            )}
           </div>
           <div className="ask">
             <div className="row spread"><h2>Questions for the client</h2>{all.length > 0 && <button type="button" className="link" aria-pressed={!!editing} onClick={() => setEditing(editing ? "" : "questions")}>{editing ? "Done" : "Edit"}</button>}</div>
@@ -219,7 +215,13 @@ export function Workspace({ project, setProject, run, setRun, keep, setKeep, onN
                 </li>
               ))}</ol>
             ) : <p>{all.length ? "You left out every question." : "No open questions. Every decision has an answer."}</p>}
-            {five.length > 0 && "share" in navigator && <button type="button" onClick={share}>Share the questions</button>}
+            {five.length > 0 && (
+              <div className="send">
+                <p className="row"><button type="button" onClick={() => put("Answer link", answerLink(project, location.href))}>Copy answer link</button>
+                  {"share" in navigator && <button type="button" onClick={share}>Share the questions</button>}</p>
+                <p className="mute small">Your client opens the link, types short answers and sends you one reply. The questions are inside the link, so send it only to your client.</p>
+              </div>
+            )}
             {rest.length > 0 && (
               <details><summary>{rest.length} more question{rest.length > 1 ? "s" : ""} for later</summary>
                 <ul className="later">{rest.map((q) => <li key={q.field.id}>{q.text} {project.skipped.includes(q.field.id) && <button type="button" className="link" onClick={() => change({ skipped: project.skipped.filter((x) => x !== q.field.id) })}>Put it back</button>}</li>)}</ul></details>
@@ -263,7 +265,8 @@ function Reply({ project, setProject, run, setRun, health, problemText, tell }: 
     const next = withReply(project, r);
     const closed = fieldsOf(project).filter((f) => ["unclear", "missing"].includes(statusOf(project, f.id)) && statusOf(next.project, f.id) === "confirmed").map((f) => f.label.toLowerCase());
     const after = counts(next.project);
-    setProject(next.project);
+    const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+    setProject({ ...next.project, history: [...(project.history ?? []), ...changes(project, next.project, today)] });
     setRun({ mode: r.mode, ai_error: r.ai_error, second_check: r.second_check, dropped: r.dropped, instructions_found: r.instructions_found, model: r.model, ms: r.ms });
     setResult([
       closed.length ? `This reply settled: ${closed.join(", ")}.` : "This reply settled nothing by itself.",

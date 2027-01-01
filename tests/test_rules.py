@@ -77,3 +77,11 @@ def test_value_may_not_add_words_or_numbers():
     assert not grounded("Headless CMS", "our old WordPress site")
     assert not grounded("5 pages", "a few pages")
     assert not grounded("₹25,000", "₹20,000")
+
+
+@pytest.mark.parametrize("kind", ["website", "design"])
+def test_not_decided_yet_is_never_firm(kind):
+    from briefready.schema import KINDS
+    for f in KINDS[kind]["fields"]:
+        line = f"{f['label']}: not decided yet"
+        assert "unsure" in doubts(f["id"], "include", line, 0, len(line)), f["id"]
