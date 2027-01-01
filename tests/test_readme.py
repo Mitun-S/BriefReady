@@ -1,10 +1,11 @@
 """The README and the documents must say what the result files say, and every file they point to must exist."""
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
-from evaluation.numbers import compare_table, load, trust
+from evaluation.readme_numbers import compare_table, load, trust
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["README.md", *(f"docs/{p.name}" for p in sorted((ROOT / "docs").glob("*.md")))]
@@ -42,3 +43,8 @@ def test_every_picture_says_what_it_shows():
     text = read("README.md")
     assert all(len(alt) > 15 for alt in re.findall(r"!\[([^\]]*)\]", text) + re.findall(r'<img[^>]*alt="([^"]*)"', text))
     assert text.count("<img") == len(re.findall(r'<img[^>]*alt="', text))
+
+
+def test_no_script_hides_a_python_module():
+    """Running evaluation/layers.py puts its folder first, so a file named numbers.py there would break Python itself."""
+    assert not {p.stem for folder in ("evaluation", "e2e", "tests") for p in (ROOT / folder).glob("*.py")} & sys.stdlib_module_names
