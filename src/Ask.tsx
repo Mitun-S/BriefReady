@@ -33,7 +33,7 @@ interface Props {
   text: string;
   setText: (t: string) => void;
   busy: boolean;
-  problem: { text: string; guess?: Kind | null } | null;
+  problem: { text: string; unsupported?: boolean } | null;
   health: Health;
   onStart: (text: string, mode: "ai" | "basic", kind?: Kind) => void;
   onExample: (name: "bakery" | "tamil" | "poster") => void;
@@ -62,9 +62,10 @@ export function Ask({ text, setText, busy, problem, health, onStart, onExample }
         {problem && (
           <div className="alert" role="alert">
             <p>{problem.text}</p>
-            {problem.guess !== undefined && <p className="row">Is it one of these after all?
-              <button type="button" onClick={() => onStart(safe, "basic", "website")}>Check as a website</button>
-              <button type="button" onClick={() => onStart(safe, "basic", "design")}>Check as a logo or poster</button></p>}
+            {problem.unsupported && <p className="row">Is it a project after all? Do a basic check as:
+              <button type="button" onClick={() => onStart(safe, "basic", "website")}>Website</button>
+              <button type="button" onClick={() => onStart(safe, "basic", "design")}>Logo or poster</button>
+              <button type="button" onClick={() => onStart(safe, "basic", "project")}>App, video or other</button></p>}
           </div>
         )}
         {!preview ? (

@@ -79,7 +79,7 @@ def test_value_may_not_add_words_or_numbers():
     assert not grounded("₹25,000", "₹20,000")
 
 
-@pytest.mark.parametrize("kind", ["website", "design"])
+@pytest.mark.parametrize("kind", ["website", "design", "project"])
 def test_not_decided_yet_is_never_firm(kind):
     from briefready.schema import KINDS
     for f in KINDS[kind]["fields"]:

@@ -38,7 +38,7 @@ export function App() {
   const [keep, setKeep] = useState(!!draft);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; guess?: Kind | null } | null>(null);
+  const [problem, setProblem] = useState<{ text: string; unsupported?: boolean } | null>(null);
   const [health, setHealth] = useState<Health>(null);
   const top = useRef<HTMLDivElement>(null);
 
@@ -67,7 +67,7 @@ export function App() {
     const r = await sendReview({ entries: [message], mode, consent: mode === "ai", kind });
     setBusy(false);
     if (r.outcome === "reviewed") open(r);
-    else if (r.outcome === "unsupported") setProblem({ text: "This does not look like a request for a website, logo or poster. BriefReady only knows these, so it stopped before writing a brief.", guess: r.guess });
+    else if (r.outcome === "unsupported") setProblem({ text: "This does not look like a request for a piece of work, so BriefReady stopped before writing a brief.", unsupported: true });
     else setProblem({ text: problemText(r.outcome === "error" ? r.code : r.outcome) });
   };
 

@@ -6,6 +6,8 @@ from .text import Sentence
 
 WEBSITE = re.compile(r"(?<!\w)(?:web ?sites?|web ?pages?|web ?apps?|sites?|landing pages?|online (?:shop|store)|e-?commerce|portal|wordpress|shopify)(?!\w)|வெப்சைட்|இணையதள", re.I)
 DESIGN = re.compile(r"(?<!\w)(?:logos?|posters?|flyers?|banners?|brochures?|invitations?|business cards?|standees?|leaflets?|pamphlets?)(?!\w)|போஸ்டர்|லோகோ", re.I)
+PROJECT = re.compile(r"(?<!\w)(?:(?:mobile |android |ios |iphone )?apps?|software|videos?|reels?|animations?|podcasts?|articles?|blog posts?|e-?books?|scripts?|photo ?shoots?|photography|"
+                     r"translat\w+|presentations?|ppt|slides|spreadsheets?|excel|chat ?bots?|automation|games?|illustrations?|voice-?overs?|editing|writing)(?!\w)", re.I)
 
 NAMED_PAGES = re.compile(r"(?<!\w)[A-Z]\w*(?:\s[A-Z]\w*)?(?:\s*(?:,\s*(?:and\s+)?|\s(?:and|&)\s)\s*[A-Z]\w*(?:\s[A-Z]\w*)?)*\s+pages?(?!\w)|(?<!\w)[Pp]ages?\s*(?::|-|are)\s*[A-Z]\w*(?:(?:\s*,\s*|\s+(?:and|&)\s+)[A-Z]\w*)*")
 SEARCH = {
@@ -27,6 +29,14 @@ SEARCH = {
         "usage": w(r"print(?:ed|ing)?|instagram|facebook|whatsapp status|social media|online|notice ?boards?|hoarding|t-?shirts?"),
         "filetype": w(r"pdf|png|jpe?g|svg|psd|ai file|vector|source files?|canva"),
     },
+    "project": {
+        "goal": w(r"so that [\w ]{3,60}|(?:get|want|need|bring) more \w+(?: \w+)?|our goal [\w ]{3,60}|the (?:goal|aim|purpose) [\w ]{3,60}"),
+        "audience": w(r"(?:our|for|target) (?:\w+ )?(?:customers|audience|visitors|students|parents|patients|members|tourists|clients|users|guests|readers)"),
+        "items": w(r"(?:\d{1,3}|an?|one|two|three|four|five|ten|oru|rendu|ek|do)\s+(?:[\w-]+ ){0,3}(?:apps?|videos?|reels?|articles?|posts?|presentations?|animations?|scripts?|e-?books?|photos?|illustrations?)"),
+        "features": w(r"(?:[\w-]+ )?(?:log ?in|sign ?up|search|tracking|notifications?|payments?|subtitles?|captions?|voice-?over|music|dashboard|chat|maps?|reports?)"),
+        "format": w(r"android|ios|iphone|ipad|windows|mp4|pdf|word|excel|powerpoint|instagram|youtube|facebook|whatsapp status|\d+\s*(?:x|by|×)\s*\d+"),
+        "support": w(r"(?:maintenance|maintain|support|updates? after|after (?:the )?(?:launch|delivery)|amc)"),
+    },
 }
 SHARED = {
     "content": w(r"(?:photos?|pictures?|images?|text|content|write[- ]?up|logo|matter)"),
@@ -40,7 +50,9 @@ def find_kind(text: str) -> str | None:
     site, design = len(WEBSITE.findall(text)), len(DESIGN.findall(text))
     if site:
         return "website"
-    return "design" if design else None
+    if design:
+        return "design"
+    return "project" if PROJECT.search(text) else None
 
 
 def _claim(field: str, s: Sentence, m, deliverable: str = "") -> dict:

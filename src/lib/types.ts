@@ -1,4 +1,4 @@
-export type Kind = "website" | "design";
+export type Kind = "website" | "design" | "project";
 export type Status = "confirmed" | "unclear" | "missing" | "added";
 
 export interface Claim {

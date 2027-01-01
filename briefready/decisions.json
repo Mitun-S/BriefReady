@@ -34,5 +34,23 @@
       {"id": "acceptance", "group": "Sign-off", "label": "Acceptance criteria", "blocks": 0, "price": 2, "depends": 1, "means": "how many rounds of changes are included and what makes the design final"},
       {"id": "approver", "group": "Sign-off", "label": "Approver", "blocks": 0, "price": 0, "depends": 1, "means": "the person who gives the final yes"}
     ]
+  },
+  "project": {
+    "label": "Project",
+    "noun": "work",
+    "fields": [
+      {"id": "goal", "group": "Purpose", "label": "Goal", "blocks": 3, "price": 0, "depends": 1, "means": "a result the client says the work must bring, such as more members or fewer phone calls. The kind of business or the kind of work is not a goal"},
+      {"id": "audience", "group": "Purpose", "label": "Audience", "blocks": 0, "price": 0, "depends": 1, "means": "who will use, see or read the work"},
+      {"id": "items", "group": "Scope", "label": "What to deliver", "blocks": 3, "price": 2, "depends": 1, "means": "the things to hand over and how many, such as one Android app, three videos or ten articles"},
+      {"id": "features", "group": "Scope", "label": "Must-have features", "blocks": 3, "price": 2, "depends": 1, "means": "something the work must do or contain, such as order tracking, subtitles or a voice-over"},
+      {"id": "format", "group": "Scope", "label": "Platform or format", "blocks": 3, "price": 2, "depends": 1, "means": "where it must run or be used and in which form, such as Android and iPhone, MP4 for Instagram, or Word"},
+      {"id": "content", "group": "Scope", "label": "Material from the client", "blocks": 0, "price": 2, "depends": 0, "means": "who supplies text, photos, footage, data or a logo, or that they are ready"},
+      {"id": "style", "group": "Scope", "label": "Style", "blocks": 0, "price": 2, "depends": 1, "means": "how the work should look, sound or feel"},
+      {"id": "deadline", "group": "Constraints", "label": "Deadline", "blocks": 3, "price": 2, "depends": 0, "means": "when the finished work must be ready"},
+      {"id": "budget", "group": "Constraints", "label": "Budget", "blocks": 3, "price": 2, "depends": 1, "means": "what the client can spend on this project"},
+      {"id": "acceptance", "group": "Sign-off", "label": "Acceptance criteria", "blocks": 0, "price": 2, "depends": 1, "means": "how both sides will check that the work is finished, or how many rounds of changes are included"},
+      {"id": "approver", "group": "Sign-off", "label": "Approver", "blocks": 0, "price": 0, "depends": 1, "means": "the person who gives the final yes"},
+      {"id": "support", "group": "Sign-off", "label": "Changes after delivery", "blocks": 0, "price": 2, "depends": 0, "means": "who makes changes after delivery and for how long"}
+    ]
   }
 }

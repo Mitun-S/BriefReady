@@ -2,7 +2,7 @@ import kinds from "../../briefready/decisions.json" with { type: "json" };
 import type { Change, Claim, Field, Kind, Project, Status } from "./types.ts";
 
 export const KINDS = kinds as Record<Kind, { label: string; noun: string; fields: Field[] }>;
-export const DELIVERABLE_FIELDS = ["pages", "features", "items"];
+export const DELIVERABLE_FIELDS = ["pages", "items", "features"];
 export const TBC = "To be confirmed";
 export const TOP = 5;
 
@@ -128,26 +128,36 @@ export function ask(p: Project, field: string): string {
     }
     case "goal":
       if (c) return `${said(c)} What one result matters most to you?`;
+      if (p.kind === "project") return "What one result should this work bring you? For example, more orders, or less work by hand.";
       return p.kind === "website"
         ? "What should the site do first for you: bring orders or enquiries, show information, or something else?"
         : "What should people do after they see the design: come to an event, buy something, or remember the name?";
     case "audience":
-      return c ? `${said(c)} Who exactly is this for?` : `Who will mostly ${p.kind === "website" ? "visit the site" : "see the design"}? For example, new customers nearby, or people who know you already.`;
+      return c ? `${said(c)} Who exactly is this for?` : `Who will mostly ${{ website: "visit the site", design: "see the design", project: "use it or see it" }[p.kind]}? For example, new customers nearby, or people who know you already.`;
     case "pages":
       if (c && doubt) return `${said(c)} Which pages do you need at launch? Please list their names.`;
       return "Which pages do you need at launch? For example, Home, About and Contact.";
     case "features":
       if (has(c, "later", "unsure", "condition")) return `${said(c)} Should that be part of the first version, or left out for now?`;
+      if (p.kind === "project") return c ? `${said(c)} What exactly must it do or contain?` : "What must it do or contain? For an app, for example, log in, order and pay. For a video, subtitles or a voice-over.";
       if (c) return `${said(c)} What exactly should visitors be able to do on the site?`;
       return "What should visitors be able to do on the site? For example, send a form, book a time or pay online.";
     case "items":
       if (c) return `${said(c)} Which pieces do you need now, and how many of each?`;
+      if (p.kind === "project") return "What exactly should be handed over, and how many? For example, one Android app, or three videos of 30 seconds.";
       return "Which pieces do you need, and how many of each? For example, one logo and two posters.";
     case "content":
       if (c) return `${said(c)} Who will send the final text and photos, and by when?`;
+      if (p.kind === "project") return "What will you supply, such as text, photos, footage or a logo, and is it ready?";
       return p.kind === "website" ? "Who will supply the text and photos, and are they ready?" : "What exact words must appear, and who will send the photos or logo?";
     case "style":
-      if (c) return `By “${c.quote.replace(/[\s.,;:]+$/, "")}”, do you mean large photos and a simple layout, or something else? A link to one you like also helps.`;
+      if (c) {
+        const word = `By “${c.quote.replace(/[\s.,;:]+$/, "")}”`;
+        if (p.kind === "design") return `${word}, do you mean bold colours and large text, or something else? A picture of one you like also helps.`;
+        if (p.kind === "project") return `${word}, what do you have in mind? A link to one you like helps most.`;
+        return `${word}, do you mean large photos and a simple layout, or something else? A link to one you like also helps.`;
+      }
+      if (p.kind === "project") return "Can you send a link to something similar that you like, and say what you like about it?";
       return `Can you send a link or picture of one or two ${noun}s you like, and say what you like about them?`;
     case "hosting":
       return c ? `${said(c)} Who will own and pay for the web address and hosting?` : "Do you already have a web address (domain) and hosting, or should we set them up in your name?";
@@ -155,16 +165,20 @@ export function ask(p: Project, field: string): string {
       if (c) return `${said(c)} What will you check before you say it is finished?`;
       const form = deliverables(p).find((d) => /form|order|booking|shop|cart/i.test(d.name));
       if (form) return `How will we both know the work is finished? For example, what should happen when we test the ${form.name.toLowerCase()}?`;
+      if (p.kind === "project") return "How will we both know the work is finished? What will you check, and how many rounds of changes do you expect?";
       return p.kind === "website" ? "How will we both know the site is finished? What will you check before you approve it?" : "How many rounds of changes do you expect, and what makes the design final for you?";
     }
     case "approver":
       return c ? `${said(c)} Which one person gives the final yes?` : "Who gives the final yes on the work: you, or someone else?";
     case "support":
+      if (p.kind === "project") return c ? `${said(c)} For how long, and for which kind of changes?` : "After delivery, who will make changes or fix problems, and for how long?";
       return c ? `${said(c)} For how long after launch, and for which kind of changes?` : "After launch, who will make small changes, such as new prices or photos?";
     case "size":
       return c ? `${said(c)} What exact size do you need?` : "What size do you need? For example, A3 for print, or 1080 by 1080 pixels for Instagram.";
     case "usage":
       return c ? `${said(c)} Will it be printed, used on a screen, or both?` : "Will it be printed, used on a screen, or both?";
+    case "format":
+      return c ? `${said(c)} Where exactly will it be used, and in which format?` : "Where will it be used, and in which format? For example, Android and iPhone, or MP4 for Instagram.";
     case "filetype":
       return c ? `${said(c)} Which file types do you need at the end?` : "Which files do you need at the end? For example, PDF for the printer, PNG for WhatsApp, or the source file.";
     default:

@@ -55,6 +55,6 @@ class ReviewRequest(Strict):
     entries: list[str] = Field(min_length=1, max_length=MAX_ENTRIES)
     mode: Literal["ai", "basic"] = "ai"
     consent: bool = False
-    kind: Literal["website", "design"] | None = None
+    kind: Literal["website", "design", "project"] | None = None
     previous: list[Claim] = Field(default_factory=list, max_length=200)
     asked: list[Asked] = Field(default_factory=list, max_length=12)
